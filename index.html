@@ -260,14 +260,16 @@ function render(){
   const sum=mon.reduce((a,i)=>a+i.amt,0);
   const imon=incs.filter(i=>{const d=parse(i.date);return d.getFullYear()===y&&d.getMonth()===m});
   budget=Math.round(imon.reduce((a,i)=>a+i.amt,0)*100)/100;
+  const vm=y*12+m,plan=debts.map(x=>({x,a:planFor(x,vm)})).filter(p=>p.a>0),planned=plan.reduce((a,p)=>a+p.a,0);
   $('total').textContent=rub(Math.round(sum*100)/100);
   $('bval').textContent=budget>0?rub(budget):'не указан';
-  const left=budget-sum,pct=budget>0?Math.min(100,sum/budget*100):0;
+  const left=budget-sum-planned,pct=budget>0?Math.min(100,(sum+planned)/budget*100):0;
   $('fill').style.width=pct+'%';
   $('meter').classList.toggle('over',left<0);
   const now=new Date(),cur=now.getFullYear()===y&&now.getMonth()===m;
   let lt=!(budget>0)?'Впишите доход за этот месяц':left>=0?'Осталось '+rub(Math.round(left)):'Перерасход '+rub(Math.round(-left));
   if(cur&&budget>0&&left>0){const dl=new Date(y,m+1,0).getDate()-now.getDate()+1;lt+=' · '+rub(Math.floor(left/dl))+' в день'}
+  if(planned>0&&budget>0)lt+=' · с учётом долгов';
   $('mleft').textContent=lt;
   const by={};for(const i of mon)by[i.cat]=(by[i.cat]||0)+i.amt;
   const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -284,6 +286,7 @@ function render(){
     const s=days[k].reduce((a,i)=>a+(i.inc?0:i.amt),0);
     return `<section class="day"><div class="dh"><span>${t}</span><b>${rub(Math.round(s*100)/100)}</b></div>`+days[k].map(i=>{if(i.inc){const t=IT[i.t]||IT.other;return `<button class="row" data-inc="${esc(i.id)}"><span class="ic" style="background:${t.c}">+</span><span class="rt"><b>${esc(i.note||t.n)}</b><span>Доход · ${esc(t.n)}</span></span><span class="amt" style="color:var(--acc)">+${rub(i.amt)}</span></button>`}const c=CAT[i.cat]||CAT.other;return `<button class="row" data-id="${esc(i.id)}"><span class="ic" style="background:${c.c}">${esc(c.n[0])}</span><span class="rt"><b>${esc(i.note||c.n)}</b><span>${esc(c.n)}</span></span><span class="amt">−${rub(i.amt)}</span></button>`}).join('')+'</section>';
   }).join(''):`<p class="empty">В этом месяце трат нет.<br>Нажми «+», чтобы добавить.</p>`;
+  if(plan.length)$('list').insertAdjacentHTML('afterbegin','<section class="day"><div class="dh"><span>Запланировано</span><b>'+rub(Math.round(planned*100)/100)+'</b></div>'+plan.map(p=>'<button class="row" data-plan="1" style="opacity:.75"><span class="ic" style="background:#b5483b">Д</span><span class="rt"><b>Долг: '+esc(p.x.name)+'</b><span>Платёж по долгу · ещё не внесён</span></span><span class="amt">−'+rub(Math.round(p.a*100)/100)+'</span></button>').join('')+'</section>');
 }
 
 function chips(){$('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-c="${c.id}" aria-pressed="${c.id===selCat}"><i class="dot" style="background:${c.c}"></i><span>${c.n}</span></button>`).join('')}
@@ -330,7 +333,7 @@ $('del').addEventListener('click',()=>{
 });
 function showToast(m){$('tmsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
 $('undo').addEventListener('click',()=>{if(lastDel){items.push(lastDel);put(lastDel);lastDel=null;saveLocal();render()}$('toast').classList.remove('on')});
-$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;if(b.dataset.inc){openInc();return}const it=items.find(i=>i.id===b.dataset.id);if(it)openForm(it)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;if(b.dataset.inc){openInc();return}if(b.dataset.plan){openDebts();return}const it=items.find(i=>i.id===b.dataset.id);if(it)openForm(it)});
 $('add').addEventListener('click',()=>budget>0?openForm():openInc());
 $('close').addEventListener('click',closeForm);
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeForm()});
@@ -350,6 +353,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('bscr
 
 function mIdx(d){return d.getFullYear()*12+d.getMonth()}
 function dInfo(x){const now=new Date(),cm=mIdx(now);const paid=x.pays.reduce((a,p)=>a+p.amt,0);const before=x.pays.filter(p=>mIdx(parse(p.date))<cm).reduce((a,p)=>a+p.amt,0);const thisM=paid-before;const left=Math.max(0,Math.round((x.amt-paid)*100)/100);const due=parse(x.due);const ml=Math.max(1,mIdx(due)-cm+1);const per=x.mon?Math.ceil(Math.max(0,x.amt-before)/ml):0;const late=left>0&&ymd(now)>x.due;const need=x.mon?Math.max(0,Math.min(left,per-thisM)):0;return{paid,left,thisM,per,ml,late,due,need}}
+function planFor(x,vm){const i=dInfo(x);if(!x.mon||i.left<=0)return 0;const cm=mIdx(new Date());if(vm<cm)return 0;if(i.late)return vm===cm?i.left:0;const dm=mIdx(i.due);if(vm>dm)return 0;if(vm===cm)return i.need;let rem=i.left-i.need;for(let k=cm+1;k<=vm;k++){const p=Math.min(i.per,rem);if(k===vm)return k===dm?rem:p;rem-=p}return 0}
 function renderDebts(){
   const act=debts.filter(x=>dInfo(x).left>0);
   if(!debts.length)$('dcard').innerHTML='<span><b>Долги</b>Нажми, чтобы добавить долг</span><span aria-hidden="true">+</span>';
