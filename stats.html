@@ -99,13 +99,22 @@ h1{font:700 26px/1.1 'Space Grotesk',sans-serif;margin:0}
   var nf=new Intl.NumberFormat('ru-RU');
   function p2(n){return String(n).padStart(2,'0')}
   function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
-  function get(k){return fetch(B+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return null})}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  // Abacus limits bursts: load in small chunks and retry when asked to wait (429)
+  function get(k,tries){tries=tries||0;return fetch(B+k).then(function(r){
+    if(r.status===429&&tries<6)return sleep(1100).then(function(){return get(k,tries+1)});
+    if(r.status===404)return 0;if(!r.ok)return null;
+    return r.json().then(function(j){return j.value||0})}).catch(function(){return null})}
+  function getAll(keys){var out=new Array(keys.length),i=0;
+    function next(){if(i>=keys.length)return Promise.resolve(out);var base=i,chunk=keys.slice(i,i+4);i+=4;
+      return Promise.all(chunk.map(function(k){return get(k)})).then(function(v){v.forEach(function(x,j){out[base+j]=x});$('upd').textContent='Загрузка… '+Math.min(i,keys.length)+'/'+keys.length;return sleep(350).then(next)})}
+    return next()}
   var WD=['вс','пн','вт','ср','чт','пт','сб'];
   function load(){
     $('upd').textContent='Загрузка…';
     var days=[],now=new Date();for(var i=13;i>=0;i--)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i));
     var keys=['users','opens','installs','install-page'];days.forEach(function(d){keys.push('u-'+ymd(d));keys.push('d-'+ymd(d))});
-    Promise.all(keys.map(get)).then(function(v){
+    getAll(keys).then(function(v){
       if(v.every(function(x){return x===null})){$('upd').innerHTML='<span class="err">Не удалось связаться со счётчиком. Проверьте интернет.</span>';return}
       var m={};keys.forEach(function(k,i){m[k]=v[i]||0});
       $('users').textContent=nf.format(m.users);$('opens').textContent=nf.format(m.opens);$('installs').textContent=nf.format(m.installs);$('ip').textContent=nf.format(m['install-page']);
