@@ -29,7 +29,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
 const CUR={UZS:{n:({uz:"So'm",en:'Sum'}[L]||'Сум'),s:({uz:"so'm",en:'sum'}[L]||'сум')},RUB:{n:tr('Рубль'),s:'₽'},USD:{n:tr('Доллар'),s:'$',pre:1},EUR:{n:tr('Евро'),s:'€'},KZT:{n:tr('Тенге'),s:'₸'}};
 let ccy='RUB';try{const c=localStorage.getItem('rashody.cur');if(CUR[c])ccy=c}catch(e){}
-const RDEF={USD:1,UZS:12600,RUB:80,EUR:0.86,KZT:520};
+const RDEF={USD:1,UZS:12200,RUB:82.6,EUR:0.93,KZT:470};
 let RATES={...RDEF},RT=0;try{const r=JSON.parse(localStorage.getItem('rashody.rates')||'null');if(r&&r.r){RATES={...RDEF,...r.r};RT=r.t||0}}catch(e){}
 const conv=(v,f,t)=>(!f||!t||f===t||!RATES[f]||!RATES[t])?v:v/RATES[f]*RATES[t];
 function fx(o){if(!o)return;if(o.oa==null){o.oa=o.amt;o.oc=ccy}o.amt=o.oc===ccy?o.oa:Math.round(conv(o.oa,o.oc,ccy)*100)/100}
@@ -1113,7 +1113,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.0.0';
+const APPV='3.0.1';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
