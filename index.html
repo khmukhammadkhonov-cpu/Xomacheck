@@ -333,6 +333,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   <div id="list"></div>
   <button class="dcard" id="fbk" style="margin-top:22px"><span><b>💬 Оставить отзыв</b>Расскажите, что нравится и что улучшить</span><span aria-hidden="true">›</span></button>
   <p class="sync" id="sync">Сохраняется на этом устройстве</p>
+  <p class="sync" id="rline" data-nt style="margin-top:6px"></p>
   <div class="pad"></div>
 </main>
 
@@ -452,7 +453,7 @@ function fx(o){if(!o)return;if(o.oa==null){o.oa=o.amt;o.oc=ccy}o.amt=o.oc===ccy?
 function fxNew(o){o.oa=o.amt;o.oc=ccy;return o}
 function fxAll(){for(const i of items)fx(i);for(const i of incs)fx(i);for(const x of debts){fx(x);for(const p of x.pays||[])fx(p)}}
 const rateTxt=()=>{const u=ccy==='USD'?'UZS':ccy;return '1 $ = '+(CUR[u].pre?CUR[u].s+nf.format(Math.round(RATES[u]*100)/100):nf.format(Math.round(RATES[u]*100)/100)+' '+CUR[u].s)};
-async function loadRates(force){try{if(!force&&Date.now()-RT<6*36e5)return;const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.rates)return;const n={};for(const k in RDEF)if(j.rates[k]>0)n[k]=j.rates[k];RATES={...RDEF,...n};RT=Date.now();try{localStorage.setItem('rashody.rates',JSON.stringify({t:RT,r:n}))}catch(e){}fxAll();saveLocal();render()}catch(e){}}
+async function loadRates(force){try{if(!force&&Date.now()-RT<6*36e5&&new Date(RT).toDateString()===new Date().toDateString())return;const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.rates)return;const n={};for(const k in RDEF)if(j.rates[k]>0)n[k]=j.rates[k];RATES={...RDEF,...n};RT=Date.now();try{localStorage.setItem('rashody.rates',JSON.stringify({t:RT,r:n}))}catch(e){}fxAll();saveLocal();render()}catch(e){}}
 const rub=v=>CUR[ccy].pre?CUR[ccy].s+nf.format(v):nf.format(v)+' '+CUR[ccy].s;
 let tAnim=0;
 function countTo(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=rub(to);return}cancelAnimationFrame(tAnim);const t0=performance.now(),D=700;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=rub(k<1?Math.round(from+(to-from)*e):to);if(k<1)tAnim=requestAnimationFrame(step)};tAnim=requestAnimationFrame(step);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -498,7 +499,9 @@ function loadLocal(){
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs,debts}))}catch(e){}}
 
+function rline(){const e=$('rline');if(!e)return;const W={ru:['Курс','обновлён','сегодня в','примерный, обновится при интернете'],uz:['Kurs','yangilandi','bugun','taxminiy, internet bo\'lganda yangilanadi'],en:['Rate','updated','today at','approximate, updates when online']}[L]||[];const d=RT?new Date(RT):null;e.textContent=W[0]+': '+rateTxt()+' · '+(d?W[1]+' '+(d.toDateString()===new Date().toDateString()?W[2]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()):pad2(d.getDate())+'.'+pad2(d.getMonth()+1)):W[3])}
 function render(){
+  rline();
   for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
   const y=view.getFullYear(),m=view.getMonth();
   $('mname').textContent=MON[m]+(y!==new Date().getFullYear()?' '+y:'');
@@ -1030,6 +1033,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('rashody.inst')){localStorage.setItem('rashody.inst','1');h('installs')}
 }catch(e){}})();
 loadLocal();fxAll();saveLocal();loadRates();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadRates()});setInterval(()=>loadRates(),36e5);
 render();
 if(!LANG_SET)$('langpick').hidden=false;
 else if(!(budget>0))openInc();
