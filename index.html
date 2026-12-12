@@ -268,6 +268,32 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .bigb:active{transform:scale(.95)}
 .bigb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.bigb::after{animation:none}}
+.aicard{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:14px 16px;border:1px solid rgba(139,92,246,.45);border-radius:20px;background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(79,209,255,.12) 55%,rgba(61,255,176,.10));color:var(--ink);cursor:pointer;text-align:left;min-height:68px;font-size:14px;box-shadow:0 10px 30px -12px rgba(139,92,246,.6);transition:transform .15s,box-shadow .25s}
+.aicard:hover{box-shadow:0 12px 34px -10px rgba(139,92,246,.8)}
+.aicard:active{transform:scale(.97)}
+.aicard .ait{flex:1;color:var(--mute)}
+.aicard .ait b{display:block;font:700 17px/1.25 'Space Grotesk','Inter Tight',sans-serif;color:var(--ink)}
+.aiic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:linear-gradient(135deg,#8b5cf6,#4fd1ff);box-shadow:0 0 18px rgba(139,92,246,.6);animation:aig 2.6s ease-in-out infinite alternate}
+@keyframes aig{to{box-shadow:0 0 26px rgba(79,209,255,.8);transform:rotate(-6deg) scale(1.05)}}
+.aish{display:flex;flex-direction:column;height:min(86vh,760px)}
+.achat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px 2px;-webkit-overflow-scrolling:touch}
+.am,.um{max-width:88%;padding:10px 14px;font-size:15px;line-height:1.45;animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+.am{align-self:flex-start;background:var(--glass);border:1px solid var(--gline);border-radius:18px 18px 18px 6px}
+.am ul{margin:6px 0 0;padding-left:18px}.am li{margin:4px 0}
+.um{align-self:flex-end;background:linear-gradient(135deg,#3dffb0,#4fd1ff);color:#03211b;font-weight:500;border-radius:18px 18px 6px 18px}
+.typ{display:inline-flex;gap:4px;padding:4px 0}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:tdot 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+.aq{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.aq::-webkit-scrollbar{display:none}
+.aq button{flex:none;border:1px solid var(--gline);background:var(--glass);border-radius:16px;padding:8px 12px;min-height:40px;color:var(--ink);font-size:14px;white-space:nowrap;cursor:pointer}
+.aq button:active{transform:scale(.95)}
+.ain{display:flex;gap:8px}
+.ain input{flex:1;font-size:16px;border:1.5px solid var(--gline);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;color:var(--ink);min-height:48px}
+.ain input:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.ain button{width:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4fd1ff);color:#fff;cursor:pointer;display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){.aiic{animation:none}}
 @media(prefers-reduced-motion:reduce){body::before,.fill::after,.fab::before{animation:none!important}}
 </style>
 </head>
@@ -296,6 +322,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   <div class="note" id="demo" hidden><span>Это примеры. Добавь свою первую трату, и они исчезнут.</span><button id="nodemo">Убрать примеры</button></div>
   <button class="dcard" id="dcard" hidden></button>
   <div class="bigacts"><button class="bigb plus" id="addinc" aria-label="Добавить доход"><span class="bs">+</span><span class="bl">Доход</span></button><button class="bigb minus" id="add" aria-label="Добавить трату"><span class="bs">−</span><span class="bl">Трата</span></button></div>
+  <button class="aicard" id="aicard" data-nt></button>
   <div id="list"></div>
   <button class="dcard" id="fbk" style="margin-top:22px"><span><b>💬 Оставить отзыв</b>Расскажите, что нравится и что улучшить</span><span aria-hidden="true">›</span></button>
   <p class="sync" id="sync">Сохраняется на этом устройстве</p>
@@ -364,6 +391,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
     <label class="fld">Комментарий<textarea id="f-rtext" maxlength="1000" rows="4" placeholder="Что нравится, что добавить или исправить?"></textarea></label>
     <p class="err" id="rerr"></p>
     <div class="acts"><button class="btn" type="submit" id="rsend">Отправить</button></div>
+  </form>
+</div>
+
+<div class="scrim" id="ascrim">
+  <form class="sheet aish" id="aform" role="dialog" aria-modal="true" aria-labelledby="at" novalidate>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="at">ИИ-помощник</h2><button type="button" class="ib" id="aclose" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="achat" id="achat" aria-live="polite" data-nt></div>
+    <div class="aq" id="aq" data-nt></div>
+    <div class="ain"><input id="ain" maxlength="200" autocomplete="off" data-nt><button type="submit" id="asend"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </form>
 </div>
 
@@ -597,6 +634,212 @@ $('rform').addEventListener('submit',async e=>{e.preventDefault();const text=$('
     if(!r.ok)throw new Error(r.status);
     $('rscrim').classList.remove('on');buddy(tr('Спасибо за отзыв! 💚'),'joy');lastDel=null;showToast(tr('Отзыв отправлен'));
   }catch(err){$('rerr').textContent=tr('Не получилось отправить. Проверьте интернет и попробуйте ещё раз.');$('rsend').disabled=false;$('rsend').textContent=tr('Отправить')}});
+/* ===== AI assistant: local analysis, tips and forecasts ===== */
+const AT={ru:{
+hello:'Привет! Я твой финансовый помощник 🤖 Смотрю на твои траты и доходы, подсказываю, где сэкономить, и прогнозирую, что будет дальше. Выбери вопрос ниже или напиши свой.',
+empty:'Пока мне не на что смотреть 🙂 Добавь несколько трат и доход — и я начну считать прогноз и давать советы.',
+demo:'Сейчас на экране примеры трат — считаю по ним. Добавь свои траты, и я переключусь на твои данные.',
+q_fc:'📈 Прогноз',q_tips:'💡 Как сэкономить',q_sum:'📊 Разбор месяца',q_day:'🎯 Сколько тратить в день',q_next:'🔮 Следующий месяц',q_inc:'💵 Доходы',
+fc_title:'<b>Прогноз до конца месяца</b>',fc_spent:'Уже потрачено: <b>{0}</b> за {1} дн.',fc_end:'К концу месяца траты будут примерно <b>{0}</b>.',fc_inc:'Ожидаемый доход: <b>{0}</b>.',fc_left:'Останется около <b>{0}</b> 👍',fc_over:'Не хватит примерно <b>{0}</b> ⚠️ Чтобы уложиться, трать не больше <b>{1}</b> в день.',fc_noinc:'Доход за этот месяц не указан — впиши его, и я посчитаю остаток.',fc_debt:'Учёл платежи по долгам: {0}.',fc_cats:'Больше всего уйдёт на: {0}.',fc_vs:'Это на {0}% {1}, чем обычно.',more:'больше',less:'меньше',
+nx_title:'<b>Прогноз на {0}</b>',nx_exp:'Траты: около <b>{0}</b>',nx_inc:'Доход: около <b>{0}</b>',nx_bal:'Можно отложить: <b>{0}</b> 💰',nx_neg:'Минус: <b>{0}</b> — стоит заранее урезать необязательные траты.',nx_basis:'Считаю по среднему за последние {0} мес.',nx_basis1:'Данных пока мало — считаю по текущему месяцу. Со временем прогноз станет точнее.',
+day_ok:'До конца месяца можно тратить до <b>{0}</b> в день — так уложишься в доход.',day_save:'А если хочешь отложить 10% дохода ({0}) — до <b>{1}</b> в день.',day_over:'Бюджет этого месяца уже превышен на <b>{0}</b>. Лучше пару дней обойтись только самым нужным.',
+sum_title:'<b>Разбор: {0}</b>',sum_line:'Потрачено <b>{0}</b>, доход <b>{1}</b>, покупок: {2}.',sum_avg:'Средний чек: {0}, в среднем в день: {1}.',sum_top:'Топ категорий:',sum_wd:'Самый «дорогой» день недели: <b>{0}</b>.',sum_big:'Самая крупная трата: {0} — {1}.',
+tips_title:'<b>Мои советы 💡</b>',
+t_over:'Ты идёшь к перерасходу на {0}. Держись в пределах {1} в день до конца месяца.',
+t_share:'На «{0}» уходит {1}% всех трат. Если сократить на 20%, сэкономишь ~{2} в месяц.',
+t_grow:'Траты на «{0}» выросли на {1}% по сравнению с обычным месяцем (+{2}). Проверь, что изменилось.',
+t_small:'{0} мелких покупок в этом месяце дали в сумме {1}. Мелочи незаметно съедают бюджет.',
+t_fun:'Кафе, покупки и развлечения — {0}% трат. По правилу 50/30/20 на «хотелки» лучше тратить не больше 30%.',
+t_save:'Откладывай 10% дохода (~{0}) сразу в день зарплаты — до того, как начнёшь тратить.',
+t_good:'Отлично идёшь! Если так продолжится, в конце месяца останется ~{0}. Отложи часть сразу.',
+t_wd:'Больше всего ты тратишь в день недели «{0}». Планируй его заранее: список покупок и лимит.',
+t_noinc:'Впиши свой доход — тогда я скажу, сколько можно тратить в день и сколько откладывать.',
+t_debt:'Платежи по долгам в этом месяце: {0}. Сначала закрывай самый дорогой долг.',
+t_cafe:'Готовить дома 2–3 раза в неделю вместо кафе — самый простой способ сэкономить.',
+t_default:'Записывай каждую трату — через месяц я дам точные советы.',
+cat_line:'В этом месяце: <b>{0}</b> (покупок: {1}).',cat_avg:'Обычно в месяц: {0}.',cat_fc:'Прогноз до конца месяца: {0}.',cat_none:'В этом месяце трат на «{0}» нет.',
+inc_title:'<b>Доходы</b>',inc_line:'В этом месяце: <b>{0}</b>.',inc_avg:'В среднем за месяц: {0}.',inc_none:'Доход пока не записан. Нажми зелёный «+», чтобы добавить.',
+unk:'Я понимаю вопросы про прогноз, экономию, траты по категориям, доходы и лимит на день. Попробуй кнопки ниже 👇',
+ph:'Спроси про свои деньги…',title:'✨ ИИ-помощник',card:'ИИ-помощник',cardsub:'Советы и прогноз трат и доходов',send:'Отправить'
+},uz:{
+hello:"Salom! Men sizning moliyaviy yordamchingizman 🤖 Xarajat va daromadlaringizni ko'rib, qayerda tejash mumkinligini aytaman va keyingi oylarni bashorat qilaman. Pastdan savol tanlang yoki o'zingiz yozing.",
+empty:"Hozircha tahlil qiladigan narsa yo'q 🙂 Bir nechta xarajat va daromad qo'shing — shunda prognoz va maslahatlar beraman.",
+demo:"Hozir ekranda namunaviy xarajatlar — shular bo'yicha hisoblayapman. O'z xarajatlaringizni qo'shing, men sizning ma'lumotlaringizga o'taman.",
+q_fc:'📈 Prognoz',q_tips:'💡 Qanday tejash',q_sum:'📊 Oy tahlili',q_day:'🎯 Kuniga qancha',q_next:'🔮 Keyingi oy',q_inc:'💵 Daromadlar',
+fc_title:'<b>Oy oxirigacha prognoz</b>',fc_spent:'Sarflandi: <b>{0}</b> ({1} kunda).',fc_end:"Oy oxirida xarajatlar taxminan <b>{0}</b> bo'ladi.",fc_inc:'Kutilayotgan daromad: <b>{0}</b>.',fc_left:'Taxminan <b>{0}</b> qoladi 👍',fc_over:"Taxminan <b>{0}</b> yetmaydi ⚠️ Byudjetga sig'ish uchun kuniga <b>{1}</b> dan ko'p sarflamang.",fc_noinc:'Bu oy daromadi kiritilmagan — kiriting, qoldiqni hisoblab beraman.',fc_debt:"Qarz to'lovlari hisobga olindi: {0}.",fc_cats:"Eng ko'p sarf: {0}.",fc_vs:'Bu odatdagidan {0}% {1}.',more:"ko'p",less:'kam',
+nx_title:'<b>{0} uchun prognoz</b>',nx_exp:'Xarajatlar: taxminan <b>{0}</b>',nx_inc:'Daromad: taxminan <b>{0}</b>',nx_bal:"Jamg'arish mumkin: <b>{0}</b> 💰",nx_neg:'Minus: <b>{0}</b> — keraksiz xarajatlarni oldindan qisqartiring.',nx_basis:"Oxirgi {0} oy o'rtachasi bo'yicha hisobladim.",nx_basis1:"Ma'lumot hozircha kam — joriy oy bo'yicha hisobladim. Vaqt o'tib prognoz aniqroq bo'ladi.",
+day_ok:"Oy oxirigacha kuniga <b>{0}</b> gacha sarflash mumkin — shunda daromadga sig'asiz.",day_save:"Daromadning 10% ini ({0}) jamg'armoqchi bo'lsangiz — kuniga <b>{1}</b> gacha.",day_over:"Bu oy byudjeti <b>{0}</b> ga oshib ketdi. Bir necha kun faqat eng kerakli narsalarni oling.",
+sum_title:'<b>Tahlil: {0}</b>',sum_line:'Sarflandi <b>{0}</b>, daromad <b>{1}</b>, xaridlar: {2}.',sum_avg:"O'rtacha chek: {0}, kuniga o'rtacha: {1}.",sum_top:'Top kategoriyalar:',sum_wd:"Eng «qimmat» hafta kuni: <b>{0}</b>.",sum_big:'Eng katta xarajat: {0} — {1}.',
+tips_title:'<b>Maslahatlarim 💡</b>',
+t_over:"Oy oxirida {0} ortiqcha sarf bo'lishi mumkin. Oy oxirigacha kuniga {1} dan oshirmang.",
+t_share:"«{0}» ga barcha xarajatlarning {1}% i ketyapti. 20% ga qisqartirsangiz, oyiga ~{2} tejaysiz.",
+t_grow:"«{0}» xarajatlari odatdagi oyga nisbatan {1}% ga oshdi (+{2}). Nima o'zgarganini tekshiring.",
+t_small:"Bu oy {0} ta mayda xarid jami {1} bo'ldi. Mayda xarajatlar byudjetni bilintirmay yeydi.",
+t_fun:"Kafe, xaridlar va ko'ngilochar — xarajatlarning {0}% i. 50/30/20 qoidasiga ko'ra «xohishlar» ga 30% dan ko'p sarflamagan ma'qul.",
+t_save:"Daromadning 10% ini (~{0}) maosh kuni darhol chetga qo'ying — sarflashni boshlashdan oldin.",
+t_good:"Zo'r ketyapsiz! Shunday davom etsa, oy oxirida ~{0} qoladi. Bir qismini darhol jamg'aring.",
+t_wd:"Eng ko'p sarf «{0}» kuni bo'ladi. Bu kunni oldindan rejalang: xaridlar ro'yxati va limit.",
+t_noinc:"Daromadingizni kiriting — shunda kuniga qancha sarflash va qancha jamg'arish mumkinligini aytaman.",
+t_debt:"Bu oy qarz to'lovlari: {0}. Avval eng qimmat qarzni yoping.",
+t_cafe:"Haftada 2–3 marta kafe o'rniga uyda ovqat qilish — tejashning eng oson yo'li.",
+t_default:"Har bir xarajatni yozib boring — bir oydan keyin aniq maslahatlar beraman.",
+cat_line:'Bu oy: <b>{0}</b> (xaridlar: {1}).',cat_avg:'Odatda oyiga: {0}.',cat_fc:'Oy oxirigacha prognoz: {0}.',cat_none:"Bu oy «{0}» ga xarajat yo'q.",
+inc_title:'<b>Daromadlar</b>',inc_line:'Bu oy: <b>{0}</b>.',inc_avg:"Oyiga o'rtacha: {0}.",inc_none:"Daromad hali yozilmagan. Qo'shish uchun yashil «+» ni bosing.",
+unk:"Men prognoz, tejash, kategoriyalar bo'yicha xarajatlar, daromad va kunlik limit haqidagi savollarni tushunaman. Pastdagi tugmalarni sinab ko'ring 👇",
+ph:"Pulingiz haqida so'rang…",title:'✨ AI-yordamchi',card:'AI-yordamchi',cardsub:'Maslahatlar, xarajat va daromad prognozi',send:'Yuborish'
+},en:{
+hello:"Hi! I'm your money assistant 🤖 I look at your expenses and income, tell you where to save, and forecast what's coming. Pick a question below or type your own.",
+empty:"There's nothing to look at yet 🙂 Add a few expenses and your income, and I'll start forecasting and giving tips.",
+demo:"The screen shows sample expenses right now, so I'm using those. Add your own and I'll switch to your data.",
+q_fc:'📈 Forecast',q_tips:'💡 How to save',q_sum:'📊 Month review',q_day:'🎯 Daily limit',q_next:'🔮 Next month',q_inc:'💵 Income',
+fc_title:'<b>Forecast to month end</b>',fc_spent:'Spent so far: <b>{0}</b> in {1} days.',fc_end:'By month end you will spend about <b>{0}</b>.',fc_inc:'Expected income: <b>{0}</b>.',fc_left:'About <b>{0}</b> will be left 👍',fc_over:"You'll be short about <b>{0}</b> ⚠️ To stay on budget, spend at most <b>{1}</b> a day.",fc_noinc:"This month's income isn't set — add it and I'll work out what's left.",fc_debt:'Debt payments included: {0}.',fc_cats:'Biggest spending: {0}.',fc_vs:"That's {0}% {1} than usual.",more:'more',less:'less',
+nx_title:'<b>Forecast for {0}</b>',nx_exp:'Expenses: about <b>{0}</b>',nx_inc:'Income: about <b>{0}</b>',nx_bal:'You can save: <b>{0}</b> 💰',nx_neg:'Shortfall: <b>{0}</b> — cut optional spending early.',nx_basis:'Based on the average of the last {0} months.',nx_basis1:'Not much data yet, so I used this month. The forecast gets sharper over time.',
+day_ok:'Until month end you can spend up to <b>{0}</b> a day and stay within your income.',day_save:'To save 10% of income ({0}) — up to <b>{1}</b> a day.',day_over:"This month's budget is already over by <b>{0}</b>. Stick to essentials for a few days.",
+sum_title:'<b>Review: {0}</b>',sum_line:'Spent <b>{0}</b>, income <b>{1}</b>, purchases: {2}.',sum_avg:'Average purchase: {0}, per day: {1}.',sum_top:'Top categories:',sum_wd:'Most expensive weekday: <b>{0}</b>.',sum_big:'Biggest expense: {0} — {1}.',
+tips_title:'<b>My tips 💡</b>',
+t_over:"You're heading for an overspend of {0}. Keep to {1} a day until month end.",
+t_share:'«{0}» takes {1}% of all spending. Cutting it by 20% saves ~{2} a month.',
+t_grow:'Spending on «{0}» is up {1}% on a usual month (+{2}). Check what changed.',
+t_small:'{0} small purchases this month added up to {1}. Little things quietly eat the budget.',
+t_fun:'Cafes, shopping and fun are {0}% of spending. The 50/30/20 rule suggests keeping wants under 30%.',
+t_save:'Put 10% of income (~{0}) aside on payday, before you start spending.',
+t_good:"Great pace! If it holds, ~{0} will be left at month end. Save part of it right away.",
+t_wd:'You spend the most on {0}. Plan that day ahead: a shopping list and a limit.',
+t_noinc:"Add your income and I'll tell you how much to spend per day and how much to save.",
+t_debt:'Debt payments this month: {0}. Pay off the most expensive debt first.',
+t_cafe:'Cooking at home 2–3 times a week instead of eating out is the easiest way to save.',
+t_default:"Log every expense — in a month I'll have precise tips.",
+cat_line:'This month: <b>{0}</b> ({1} purchases).',cat_avg:'Usually per month: {0}.',cat_fc:'Forecast to month end: {0}.',cat_none:'No «{0}» expenses this month.',
+inc_title:'<b>Income</b>',inc_line:'This month: <b>{0}</b>.',inc_avg:'Monthly average: {0}.',inc_none:'No income logged yet. Tap the green «+» to add it.',
+unk:'I understand questions about forecasts, saving, spending by category, income and a daily limit. Try the buttons below 👇',
+ph:'Ask about your money…',title:'✨ AI assistant',card:'AI assistant',cardsub:'Tips and forecasts for spending and income',send:'Send'
+}};
+const AX=AT[L]||AT.ru;
+const at=(k,...a)=>(AX[k]||AT.ru[k]||'').replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const r0=v=>rub(Math.round(v));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function aiStats(){
+  const now=new Date(),cm=mIdx(now),d=now.getDate(),D=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=D-d;
+  const own=items.filter(i=>!i.demo),isDemo=!own.length&&items.length>0,arr=own.length?own:items;
+  const inM=(i,mi)=>mIdx(parse(i.date))===mi;
+  const cur=arr.filter(i=>inM(i,cm)),spent=cur.reduce((a,i)=>a+i.amt,0);
+  const prevM=[];for(let k=1;k<=6&&prevM.length<3;k++){const s=arr.filter(i=>inM(i,cm-k)).reduce((a,i)=>a+i.amt,0);if(s>0)prevM.push({mi:cm-k,s})}
+  const histAvg=avg(prevM.map(p=>p.s)),hd=histAvg/30.4,dn=spent/d;
+  const rate=histAvg>0?(d>=10?.6*dn+.4*hd:.3*dn+.7*hd):dn;
+  const incCur=incs.filter(i=>inM(i,cm)).reduce((a,i)=>a+i.amt,0);
+  const incPrev=[];for(let k=1;k<=6&&incPrev.length<3;k++){const s=incs.filter(i=>inM(i,cm-k)).reduce((a,i)=>a+i.amt,0);if(s>0)incPrev.push(s)}
+  const incAvg=avg(incPrev),fcInc=Math.max(incCur,incAvg);
+  const planned=debts.reduce((a,x)=>a+planFor(x,cm),0);
+  const catCur={},catHist={},catN={};
+  for(const i of cur){catCur[i.cat]=(catCur[i.cat]||0)+i.amt;catN[i.cat]=(catN[i.cat]||0)+1}
+  for(const p of prevM)for(const i of arr)if(inM(i,p.mi))catHist[i.cat]=(catHist[i.cat]||0)+i.amt/prevM.length;
+  const FIX={home:1,phone:1,debt:1};
+  const catFc=c=>{const v=catCur[c]||0,H=catHist[c]||0;if(FIX[c])return Math.max(v,H);const h=H/30.4,r=H>0?(d>=10?.6*v/d+.4*h:.3*v/d+.7*h):v/d;return v+r*left};
+  const fcExp=[...new Set([...Object.keys(catCur),...Object.keys(catHist)])].reduce((a,c)=>a+catFc(c),0);
+  const wd=[0,0,0,0,0,0,0],lim=Date.now()-90*864e5;for(const i of arr){const t=parse(i.date);if(t.getTime()>=lim)wd[t.getDay()]+=i.amt}
+  return {now,cm,d,D,left,arr,cur,spent,prevM,histAvg,fcExp,incCur,incAvg,incPrev,fcInc,planned,catCur,catHist,catN,catFc,wd,isDemo,own};
+}
+const cn=c=>(CAT[c]||CAT.other).n;
+function aiForecast(S){
+  const o=[at('fc_title'),at('fc_spent',r0(S.spent),S.d),at('fc_end',r0(S.fcExp))];
+  if(S.histAvg>0){const p=Math.round((S.fcExp/S.histAvg-1)*100);if(Math.abs(p)>=5)o.push(at('fc_vs',Math.abs(p),p>0?at('more'):at('less')))}
+  const top=Object.keys(S.catCur).map(c=>[c,S.catFc(c)]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(top.length)o.push(at('fc_cats',top.map(([c,v])=>cn(c)+' '+r0(v)).join(', ')));
+  if(S.fcInc>0){o.push(at('fc_inc',r0(S.fcInc)));if(S.planned>0)o.push(at('fc_debt',r0(S.planned)));
+    const bal=S.fcInc-S.fcExp-S.planned;
+    if(bal>=0)o.push(at('fc_left',r0(bal)));else{const free=S.fcInc-S.spent-S.planned;o.push(at('fc_over',r0(-bal),r0(Math.max(0,free)/(S.left+1))))}}
+  else o.push(at('fc_noinc'));
+  return o.join('<br>');
+}
+function aiNext(S){
+  const nm=new Date(S.now.getFullYear(),S.now.getMonth()+1,1),mn=L==='en'?MON[nm.getMonth()]:MON[nm.getMonth()].toLowerCase();
+  const base=S.prevM.length?(S.prevM.reduce((a,p)=>a+p.s,0)+S.fcExp)/(S.prevM.length+1):S.fcExp;
+  const inc=S.incPrev.length?avg([...S.incPrev,...(S.incCur>0?[S.incCur]:[])]):S.incCur;
+  const debt=debts.reduce((a,x)=>a+planFor(x,S.cm+1),0);
+  const o=[at('nx_title',mn),at('nx_exp',r0(base))];
+  if(inc>0){o.push(at('nx_inc',r0(inc)));if(debt>0)o.push(at('fc_debt',r0(debt)));const b=inc-base-debt;o.push(b>=0?at('nx_bal',r0(b)):at('nx_neg',r0(-b)))}else o.push(at('t_noinc'));
+  o.push(S.prevM.length?at('nx_basis',S.prevM.length+1):at('nx_basis1'));
+  return o.join('<br>');
+}
+function aiDay(S){
+  if(!(S.fcInc>0))return at('t_noinc');
+  const free=S.fcInc-S.spent-S.planned,days=S.left+1;
+  if(free<=0)return at('day_over',r0(-free));
+  const o=[at('day_ok',r0(free/days))];const sv=S.fcInc*.1;if(free-sv>0)o.push(at('day_save',r0(sv),r0((free-sv)/days)));
+  return o.join('<br>');
+}
+function aiSum(S){
+  const n=S.cur.length,mn=MON[S.now.getMonth()];
+  const o=[at('sum_title',mn),at('sum_line',r0(S.spent),S.incCur>0?r0(S.incCur):'—',n)];
+  if(n)o.push(at('sum_avg',r0(S.spent/n),r0(S.spent/S.d)));
+  const cs=Object.entries(S.catCur).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  if(cs.length)o.push(at('sum_top')+'<ul>'+cs.map(([c,v])=>'<li>'+cn(c)+' — <b>'+r0(v)+'</b> ('+Math.round(v/S.spent*100)+'%)</li>').join('')+'</ul>');
+  const big=S.cur.slice().sort((a,b)=>b.amt-a.amt)[0];if(big)o.push(at('sum_big',esc(big.note||cn(big.cat)),r0(big.amt)));
+  const tot=S.wd.reduce((a,b)=>a+b,0);if(tot>0&&S.arr.length>=8){const i=S.wd.indexOf(Math.max(...S.wd));o.push(at('sum_wd',WD[i]))}
+  return o.join('<br>');
+}
+function aiTips(S,max){
+  const t=[],sum=S.spent;
+  if(!(S.fcInc>0))t.push(at('t_noinc'));
+  else{const bal=S.fcInc-S.fcExp-S.planned;
+    if(bal<0){const free=S.fcInc-S.spent-S.planned;t.push(at('t_over',r0(-bal),r0(Math.max(0,free)/(S.left+1))))}
+    else if(bal>S.fcInc*.1)t.push(at('t_good',r0(bal)))}
+  if(sum>0){
+    const cs=Object.entries(S.catCur).filter(([c])=>c!=='debt'&&c!=='home').sort((a,b)=>b[1]-a[1]);
+    if(cs[0]&&cs[0][1]/sum>=.25)t.push(at('t_share',cn(cs[0][0]),Math.round(cs[0][1]/sum*100),r0(S.catFc(cs[0][0])*.2)));
+    for(const [c,v] of Object.entries(S.catCur)){const h=S.catHist[c]||0;if(h>0){const f=S.catFc(c);if(f>h*1.25&&f-h>sum*.05){t.push(at('t_grow',cn(c),Math.round((f/h-1)*100),r0(f-h)));break}}}
+    const fun=['cafe','shop','fun'].reduce((a,c)=>a+(S.catCur[c]||0),0);if(fun/sum>.35)t.push(at('t_fun',Math.round(fun/sum*100)));
+    const am=S.cur.map(i=>i.amt).sort((a,b)=>a-b),thr=am[Math.floor(am.length/3)]||0,sm=S.cur.filter(i=>i.amt<=thr);
+    if(sm.length>=6){const s=sm.reduce((a,i)=>a+i.amt,0);if(s/sum>.08)t.push(at('t_small',sm.length,r0(s)))}
+    if((S.catCur.cafe||0)/sum>.12)t.push(at('t_cafe'));
+  }
+  if(S.planned>0)t.push(at('t_debt',r0(S.planned)));
+  const tot=S.wd.reduce((a,b)=>a+b,0);if(tot>0&&S.arr.length>=10){const mx=Math.max(...S.wd);if(mx/tot>.25)t.push(at('t_wd',WD[S.wd.indexOf(mx)]))}
+  if(S.fcInc>0)t.push(at('t_save',r0(S.fcInc*.1)));
+  if(!t.length)t.push(at('t_default'));
+  const l=t.slice(0,max||6);
+  return at('tips_title')+'<ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+function aiInc(S){
+  if(!(S.incCur>0)&&!S.incPrev.length)return at('inc_none');
+  const o=[at('inc_title'),at('inc_line',r0(S.incCur))];if(S.incPrev.length)o.push(at('inc_avg',r0(avg(S.incPrev))));
+  const nm=new Date(S.now.getFullYear(),S.now.getMonth()+1,1),mn=L==='en'?MON[nm.getMonth()]:MON[nm.getMonth()].toLowerCase(),ni=S.incPrev.length?avg([...S.incPrev,...(S.incCur>0?[S.incCur]:[])]):S.incCur;
+  if(ni>0)o.push(at('nx_title',mn)+' — '+at('nx_inc',r0(ni)));return o.join('<br>');
+}
+function aiCat(S,c){
+  const v=S.catCur[c]||0,o=['<b>'+cn(c)+'</b>'];
+  if(!v)o.push(at('cat_none',cn(c)));else{o.push(at('cat_line',r0(v),S.catN[c]||0));o.push(at('cat_fc',r0(S.catFc(c))))}
+  if(S.catHist[c])o.push(at('cat_avg',r0(S.catHist[c])));
+  return o.join('<br>');
+}
+const SYN={food:/еда|еду|продукт|ovqat|oziq|food|grocer/,cafe:/кафе|ресторан|kafe|restoran|cafe|restaurant/,trans:/транспорт|такси|метро|taksi|transport|taxi/,home:/дом|коммунал|квартир|uy|kommunal|home|rent/,shop:/покупк|магазин|одежд|xarid|kiyim|shop/,health:/здоров|аптек|врач|salomat|dorixona|health|pharm/,fun:/развлеч|кино|ko'ngil|kino|fun|movie/,phone:/связь|телефон|интернет|aloqa|telefon|phone|internet/,debt:/долг|кредит|qarz|kredit|debt|loan/};
+function aiAnswer(q){
+  const S=aiStats();if(!S.arr.length&&!incs.length)return at('empty');
+  const s=q.toLowerCase();
+  if(/след|next|keyingi|будущ/.test(s))return aiNext(S);
+  for(const c in SYN)if(SYN[c].test(s)&&!/доход|daromad|income/.test(s))return aiCat(S,c);
+  if(/прогноз|forecast|predict|prognoz|bashorat|сколько будет/.test(s))return aiForecast(S);
+  if(/совет|эконом|tip|save|saving|tejash|tejay|maslahat/.test(s))return aiTips(S);
+  if(/в день|день|daily|a day|per day|kun/.test(s))return aiDay(S);
+  if(/доход|зарплат|income|salary|daromad|maosh/.test(s))return aiInc(S);
+  if(/разбор|итог|анализ|месяц|потрат|summary|review|month|spent|tahlil|oy|sarf/.test(s))return aiSum(S);
+  if(/привет|здравств|salom|hello|^hi\b|hey/.test(s))return at('hello');
+  return at('unk');
+}
+function aiMsg(html,me){const b=document.createElement('div');b.className=me?'um':'am';b.innerHTML=html;$('achat').appendChild(b);$('achat').scrollTop=$('achat').scrollHeight;return b}
+function aiAsk(q,label){aiMsg(esc(label||q),true);const ty=aiMsg('<span class="typ"><i></i><i></i><i></i></span>');setTimeout(()=>{ty.innerHTML=aiAnswer(q);$('achat').scrollTop=$('achat').scrollHeight},550+Math.random()*350)}
+const AQ=[['q_fc','прогноз'],['q_tips','совет'],['q_day','в день'],['q_next','следующий'],['q_sum','разбор'],['q_inc','доход']];
+$('aq').innerHTML=AQ.map(([k,q])=>'<button type="button" data-q="'+q+'">'+at(k)+'</button>').join('');
+$('at').textContent=at('title');$('ain').placeholder=at('ph');$('asend').setAttribute('aria-label',at('send'));
+$('aicard').innerHTML='<span class="aiic" aria-hidden="true">✨</span><span class="ait"><b>'+at('card')+'</b>'+at('cardsub')+'</span><span aria-hidden="true">›</span>';
+function openAI(){$('ascrim').classList.add('on');if(!$('achat').children.length){const S=aiStats();aiMsg(at('hello'));
+  if(!S.arr.length&&!incs.length)aiMsg(at('empty'));else{if(S.isDemo)aiMsg(at('demo'));aiMsg(aiTips(S,2))}}}
+$('aicard').addEventListener('click',openAI);
+$('aclose').addEventListener('click',()=>$('ascrim').classList.remove('on'));
+$('ascrim').addEventListener('click',e=>{if(e.target===$('ascrim'))$('ascrim').classList.remove('on')});
+$('aq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)aiAsk(b.dataset.q,b.textContent)});
+$('aform').addEventListener('submit',e=>{e.preventDefault();const q=$('ain').value.trim();if(!q)return;$('ain').value='';aiAsk(q)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ascrim').classList.remove('on')});
 $('lng').value=L;
 function setLang(l){try{localStorage.setItem('rashody.lang',l);if(!localStorage.getItem('rashody.cur'))localStorage.setItem('rashody.cur',{uz:'UZS',ru:'RUB',en:'USD'}[l])}catch(e){}location.reload()}
 $('lng').addEventListener('change',e=>setLang(e.target.value));
