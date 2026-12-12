@@ -367,6 +367,7 @@ ol.xs{padding-left:20px;margin:8px 0}ol.xs li{margin:8px 0;font-size:15px;line-h
 .ccard{border-color:rgba(61,255,176,.35);background:linear-gradient(135deg,rgba(61,255,176,.13),rgba(79,209,255,.09));box-shadow:none}
 .ccard .cic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:rgba(255,255,255,.08)}
 .ccard.on .cic{background:linear-gradient(135deg,#3dffb0,#4fd1ff)}
+.codein{font:700 26px/1 'Space Grotesk',sans-serif!important;letter-spacing:.35em;text-align:center}
 @media(prefers-reduced-motion:reduce){body::before,.fill::after,.fab::before{animation:none!important}}
 </style>
 </head>
@@ -1450,7 +1451,7 @@ const CLT={ru:{
 card:'Облако',off:'Сохрани данные и открывай их на любом телефоне',on:'Синхронизировано',never:'ещё не синхронизировано',
 title:'☁ Облако',why:'Войди по email — траты, карты, цели и всё остальное будут храниться в облаке. Можно поменять телефон или открыть на втором — ничего не потеряется.',
 email:'Твой email',send:'📧 Получить ссылку для входа',bad:'Проверь email — похоже, в нём ошибка',
-sent:'Письмо отправлено на <b>{0}</b>.<br>Открой его <b>на этом телефоне</b> и нажми ссылку «Log In», потом вернись сюда — вход произойдёт сам.',wait:'Жду подтверждения…',spam:'Нет письма? Проверь «Спам» или отправь ещё раз через минуту.',again:'Отправить ещё раз',
+sent:'Письмо отправлено на <b>{0}</b>.<br>Введи код из письма ниже — или нажми ссылку в письме на этом телефоне.',codeL:'Код из письма',codeBtn:'Войти',codeBad:'Код неверный или устарел — проверь или запроси новый',wait:'Жду подтверждения…',spam:'Нет письма? Проверь «Спам» или отправь ещё раз через минуту.',again:'Отправить ещё раз',
 limit:'Сейчас слишком много писем. Попробуй через час.',err:'Не получилось отправить письмо. Проверь интернет и попробуй ещё раз.',
 in:'Вход выполнен ✓',acc:'Аккаунт',last:'Последняя синхронизация: {0}',now:'🔄 Синхронизировать',out:'Выйти',outOk:'Ты вышел. Данные остались на телефоне.',
 done:'Синхронизировано ✓',merged:'Данные с другого устройства объединены ✓',cloudSave:'☁ Сохраняется в облаке',
@@ -1459,7 +1460,7 @@ okT:'✅ Вход подтверждён!',okS:'Вернись в приложе
 card:'Bulut',off:"Ma'lumotlarni saqlang va istalgan telefonda oching",on:'Sinxronlandi',never:'hali sinxronlanmagan',
 title:'☁ Bulut',why:"Email orqali kiring — xarajatlar, kartalar, maqsadlar va boshqalar bulutda saqlanadi. Telefonni almashtirsangiz yoki ikkinchisida ochsangiz ham hech narsa yo'qolmaydi.",
 email:'Emailingiz',send:'📧 Kirish havolasini olish',bad:"Emailni tekshiring — xato bor shekilli",
-sent:"Xat <b>{0}</b> ga yuborildi.<br>Uni <b>shu telefonda</b> oching va «Log In» havolasini bosing, keyin shu yerga qayting — kirish o'zi bo'ladi.",wait:'Tasdiqlashni kutyapman…',spam:"Xat yo'qmi? «Spam» ni tekshiring yoki bir daqiqadan keyin qayta yuboring.",again:'Qayta yuborish',
+sent:"Xat <b>{0}</b> ga yuborildi.<br>Xatdagi kodni pastga kiriting — yoki shu telefonda xatdagi havolani bosing.",codeL:'Xatdagi kod',codeBtn:'Kirish',codeBad:"Kod noto'g'ri yoki eskirgan — tekshiring yoki yangisini so'rang",wait:'Tasdiqlashni kutyapman…',spam:"Xat yo'qmi? «Spam» ni tekshiring yoki bir daqiqadan keyin qayta yuboring.",again:'Qayta yuborish',
 limit:"Hozir xatlar juda ko'p. Bir soatdan keyin urinib ko'ring.",err:"Xatni yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
 in:'Kirildi ✓',acc:'Akkaunt',last:'Oxirgi sinxronlash: {0}',now:'🔄 Sinxronlash',out:'Chiqish',outOk:"Chiqdingiz. Ma'lumotlar telefonda qoldi.",
 done:'Sinxronlandi ✓',merged:"Boshqa qurilmadagi ma'lumotlar birlashtirildi ✓",cloudSave:'☁ Bulutda saqlanadi',
@@ -1468,7 +1469,7 @@ okT:'✅ Kirish tasdiqlandi!',okS:"Xomacheck ilovasiga qayting — u akkauntga o
 card:'Cloud',off:'Save your data and open it on any phone',on:'Synced',never:'not synced yet',
 title:'☁ Cloud',why:'Sign in with email — expenses, cards, goals and everything else are stored in the cloud. Change phones or open it on a second one — nothing gets lost.',
 email:'Your email',send:'📧 Get a sign-in link',bad:'Check the email — it looks wrong',
-sent:'Email sent to <b>{0}</b>.<br>Open it <b>on this phone</b> and tap the “Log In” link, then come back here — you will be signed in automatically.',wait:'Waiting for confirmation…',spam:'No email? Check Spam or send again in a minute.',again:'Send again',
+sent:'Email sent to <b>{0}</b>.<br>Enter the code from the email below — or tap the link in the email on this phone.',codeL:'Code from the email',codeBtn:'Sign in',codeBad:'Wrong or expired code — check it or request a new one',wait:'Waiting for confirmation…',spam:'No email? Check Spam or send again in a minute.',again:'Send again',
 limit:'Too many emails right now. Try again in an hour.',err:'Could not send the email. Check your connection and try again.',
 in:'Signed in ✓',acc:'Account',last:'Last sync: {0}',now:'🔄 Sync now',out:'Sign out',outOk:'Signed out. Your data stays on this phone.',
 done:'Synced ✓',merged:'Data from another device merged ✓',cloudSave:'☁ Saved to the cloud',
@@ -1524,7 +1525,7 @@ async function pollHandoff(){clearTimeout(pollT);const n=lsGet('rashody.hn');if(
 function cloudHTML(){if(auth){const d=lastSync?new Date(lastSync):null;
     return '<p class="ih" style="margin-top:0">'+clt('acc')+'</p><p style="margin:2px 0 6px;font-weight:600">'+esc(auth.email||'')+'</p><p class="ih">'+clt('last',d?(d.toDateString()===new Date().toDateString()?pad2(d.getHours())+':'+pad2(d.getMinutes()):d.getDate()+' '+MONG[d.getMonth()]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())):clt('never'))+'</p><div id="cldbox"></div><button type="button" class="btn" id="cldsync" style="width:100%;margin-top:10px">'+clt('now')+'</button><button type="button" class="btn del" id="cldout" style="width:100%;margin-top:10px">'+clt('out')+'</button>'}
   const n=lsGet('rashody.hn'),em=lsGet('rashody.hemail')||'';
-  if(n&&Date.now()<pollUntil)return '<div id="cldbox"><p style="line-height:1.5">'+clt('sent',esc(em))+'</p><p class="ih"><span class="typ"><i></i><i></i><i></i></span> '+clt('wait')+'</p><p class="ih">'+clt('spam')+'</p><button type="button" class="btn ghost" id="cldagain" style="width:100%">'+clt('again')+'</button></div>';
+  if(n&&Date.now()<pollUntil)return '<div id="cldbox"><p style="line-height:1.5">'+clt('sent',esc(em))+'</p><label class="fld">'+clt('codeL')+'<input id="cl-code" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••"></label><p class="err" id="clerr"></p><button type="button" class="btn" id="cldcode" style="width:100%;margin-bottom:12px">'+clt('codeBtn')+'</button><p class="ih"><span class="typ"><i></i><i></i><i></i></span> '+clt('wait')+'</p><p class="ih">'+clt('spam')+'</p><button type="button" class="btn ghost" id="cldagain" style="width:100%">'+clt('again')+'</button></div>';
   return '<div id="cldbox"><p class="ih" style="margin-top:0">'+clt('why')+'</p><label class="fld">'+clt('email')+'<input id="cl-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="'+esc(em)+'" placeholder="name@gmail.com"></label><p class="err" id="clerr"></p><button type="button" class="btn" id="cldsend" style="width:100%">'+clt('send')+'</button></div>'}
 function openCloud(){openT(clt('title'),cloudHTML())}
 function renderCloud(){const c=$('ccard');if(!c)return;const d=lastSync?new Date(lastSync):null;
@@ -1536,6 +1537,10 @@ $('tbody').addEventListener('click',async e=>{const t=e.target;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){if($('clerr'))$('clerr').textContent=clt('bad');else openCloud();return}
     const b=t.closest('button');b.disabled=true;let s='err';try{s=await sendLink(em)}catch(x){}b.disabled=false;
     if(s==='ok'){pollUntil=Date.now()+20*60000;lsSet('rashody.hu',String(pollUntil));openCloud();pollHandoff()}else{lsSet('rashody.hn',null);openCloud();$('clerr').textContent=clt(s==='limit'?'limit':'err')}return}
+  if(t.closest('#cldcode')){const code=($('cl-code').value||'').replace(/\D/g,''),em=lsGet('rashody.hemail')||'';if(code.length<6){$('clerr').textContent=clt('codeBad');return}const b=t.closest('button');b.disabled=true;
+    try{const r=await fetch(SBU()+'/auth/v1/verify',{method:'POST',headers:{apikey:SBK(),'Content-Type':'application/json'},body:JSON.stringify({type:'email',email:em,token:code})});
+      if(r.ok){setSess(await r.json());lsSet('rashody.hn',null);synced=0;lsSet('rashody.synced','0');buddy(clt('in'),'joy');renderCloud();openCloud();await syncNow();return}}catch(x){}
+    b.disabled=false;$('clerr').textContent=clt('codeBad');return}
   if(t.closest('#cldsync')){await syncNow(true);if($('cldbox'))openCloud();return}
   if(t.closest('#cldout')){const tk=auth&&auth.at;auth=null;lsSet('rashody.auth',null);synced=0;lsSet('rashody.synced','0');try{if(tk)fetch(SBU()+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK(),Authorization:'Bearer '+tk}})}catch(x){}renderCloud();closeT();buddy(clt('outOk'),'joy')}});
 /* page opened from the email link */
