@@ -406,3 +406,6 @@ html[data-theme=light]{background:#eef5f2}
 :root[data-theme=light] .swatches button[aria-pressed=true]{border-color:#0f1a18}
 .xquick .cchip .dot{width:10px;height:10px;flex:none;border-radius:3px}
 :root[data-theme=light] .btn:not(.ghost):not(.del){color:#fff}
+.rzb{border:0;background:none;color:var(--mute);font-size:12px;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.xupd.xtop{bottom:auto;top:max(12px,env(safe-area-inset-top,0px))}
+.xupd .xupx{background:none!important;color:var(--mute);font-size:20px;padding:0 6px;min-width:32px}

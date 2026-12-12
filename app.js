@@ -1113,7 +1113,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.0.1';
+const APPV='3.0.2';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
@@ -1330,12 +1330,29 @@ $('tools').insertAdjacentHTML('beforeend','<button type="button" class="tool" da
 $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-xtool]');if(!b)return;e.stopImmediatePropagation();({an:openAn,theme:openTheme})[b.dataset.xtool]()},true);
 const _xR=render;render=function(){_xR();xBakCheck()};
 
+/* ---------- 8b. Обнулить все траты и доходы ---------- */
+const RZ={ru:{b:'🗑 Обнулить траты и доходы',t:'🗑 Обнулить всё',h:'Удалятся все траты ({0}) и доходы ({1}) за всё время. Долги, карты, цели, бюджеты и регулярные платежи останутся.',bak:'💾 Сначала скачать бэкап',go:'Удалить все траты и доходы',sure:'Точно? Нажми ещё раз',none:'Удалять нечего — трат и доходов нет.',done:'Всё обнулено',undo:'Вернуть'},
+uz:{b:"🗑 Xarajat va daromadlarni tozalash",t:'🗑 Hammasini tozalash',h:"Barcha xarajatlar ({0}) va daromadlar ({1}) o'chiriladi. Qarzlar, kartalar, maqsadlar, byudjetlar va doimiy to'lovlar qoladi.",bak:'💾 Avval zaxirani yuklab olish',go:"Barcha xarajat va daromadlarni o'chirish",sure:'Rostdanmi? Yana bir marta bosing',none:"O'chiradigan narsa yo'q.",done:'Hammasi tozalandi',undo:'Qaytarish'},
+en:{b:'🗑 Reset expenses and income',t:'🗑 Reset everything',h:'All expenses ({0}) and income ({1}) will be deleted. Debts, cards, goals, budgets and recurring payments stay.',bak:'💾 Download a backup first',go:'Delete all expenses and income',sure:'Sure? Tap again',none:'Nothing to delete — no expenses or income.',done:'Everything reset',undo:'Undo'}};
+const rz=k=>(RZ[L]||RZ.ru)[k];
+function openReset(){const n=items.filter(i=>!i.demo).length,m=incs.length;
+  openT(rz('t'),n+m?'<p class="ih" style="margin-top:0">'+rz('h').replace('{0}',n).replace('{1}',m)+'</p><button type="button" class="btn ghost" id="rzbak" style="width:100%;margin-top:6px">'+rz('bak')+'</button><button type="button" class="btn del" id="rzgo" style="width:100%;margin-top:12px">'+rz('go')+'</button>':'<p class="ih" style="margin-top:0">'+rz('none')+'</p>')}
+$('tbody').addEventListener('click',e=>{const t=e.target;if(t.closest('#rzbak')){exportBak();return}
+  const g=t.closest('#rzgo');if(!g)return;if(!g.dataset.sure){g.dataset.sure=1;g.textContent=rz('sure');return}
+  const snap={items:items.slice(),incs:incs.slice()};items=[];incs=[];demo=false;saveLocal();closeT();render();
+  const old=document.querySelector('.xupd.rz');if(old)old.remove();
+  document.body.insertAdjacentHTML('beforeend','<div class="xupd rz" data-nt><span>🗑 '+rz('done')+'</span><button type="button">'+rz('undo')+'</button></div>');
+  const bar=document.querySelector('.xupd.rz'),tm=setTimeout(()=>{bar.remove();for(const i of snap.items)if(i.ph)rcpDel(i.id).catch(()=>{})},10000);
+  bar.querySelector('button').addEventListener('click',()=>{clearTimeout(tm);bar.remove();items=snap.items.concat(items);incs=snap.incs.concat(incs);saveLocal();render()})});
+$('rline').insertAdjacentHTML('afterend','<p class="sync" data-nt style="margin-top:10px"><button type="button" class="rzb" id="rzb">'+rz('b')+'</button></p>');
+$('rzb').addEventListener('click',openReset);
+
 /* ---------- 9. Версия, обновления, ярлыки на иконке ---------- */
 $('rline').insertAdjacentHTML('afterend','<p class="sync" id="xver" data-nt style="margin-top:4px;opacity:.6">Xomacheck v'+APPV+'</p>');
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let shown=false;
   navigator.serviceWorker.register('sw.js?v='+APPV).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||shown)return;shown=true;
-    document.body.insertAdjacentHTML('beforeend','<div class="xupd" data-nt><span>✨ '+xt('upd')+'</span><button type="button" id="xupdb">'+xt('updB')+'</button></div>');$('xupdb').addEventListener('click',()=>location.reload())})}
+    document.body.insertAdjacentHTML('beforeend','<div class="xupd xtop" id="xupd" data-nt><span>✨ '+xt('upd')+'</span><button type="button" id="xupdb">'+xt('updB')+'</button><button type="button" class="xupx" id="xupx" aria-label="×">×</button></div>');$('xupdb').addEventListener('click',()=>location.reload());$('xupx').addEventListener('click',()=>$('xupd').remove())})}
 setTimeout(()=>{try{const a=new URLSearchParams(location.search).get('a');if(!a)return;history.replaceState(null,'',location.pathname);if(!$('lock').hidden)return;
   ({exp:()=>openForm(),inc:openInc,find:openFind,an:openAn})[a]?.()}catch(e){}},500);
 (function(){try{if(localStorage.getItem('rashody.me'))return;const B='https://abacus.jasoncameron.dev/hit/xomacheck-khm/',h=(k,n=0)=>fetch(B+k).then(r=>{if(r.status===429&&n<5)setTimeout(()=>h(k,n+1),1200+Math.random()*800)}).catch(()=>{});const t=ymd(new Date());h('opens');h('d-'+t);
