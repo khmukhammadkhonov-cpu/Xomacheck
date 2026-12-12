@@ -301,6 +301,32 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .an{display:block;font:700 12px/1.3 Inter,sans-serif;color:var(--neon);margin-bottom:3px;letter-spacing:.02em}
 .urow{align-self:flex-end;max-width:85%}
 .urow .um{max-width:none}
+.cardsrow{display:flex;gap:12px;overflow-x:auto;margin:16px -16px 0;padding:4px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cardsrow::-webkit-scrollbar{display:none}
+.bcard{flex:none;width:214px;height:128px;border-radius:20px;border:0;padding:14px 16px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;scroll-snap-align:start;position:relative;overflow:hidden;box-shadow:0 12px 28px -12px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
+.bcard:active{transform:scale(.97)}
+.bcard::after{content:"";position:absolute;right:-34px;top:-44px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.bcard .bn{font:600 14px/1.2 Inter,sans-serif;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:85%}
+.bcard .bb{font:700 22px/1.1 'Space Grotesk','Inter Tight',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .bl{font:500 13px/1 'Space Grotesk',sans-serif;letter-spacing:.12em;opacity:.85;display:flex;justify-content:space-between}
+.bcard.addc{background:var(--glass);border:1.5px dashed var(--gline);color:var(--mute);align-items:center;justify-content:center;width:112px;gap:6px;box-shadow:none;font-size:14px}
+.bcard.addc::after{display:none}
+.bcard.addc b{font-size:30px;line-height:1;color:var(--neon)}
+.cprev .bcard{width:100%;height:160px;margin:6px 0 14px;cursor:default}
+.cchips{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:2px;scrollbar-width:none}
+.cchips:empty{display:none}
+.cchips::-webkit-scrollbar{display:none}
+.cchip{flex:none;border:1.5px solid var(--gline);background:var(--glass);border-radius:12px;min-height:40px;padding:6px 12px;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.cchip i{width:18px;height:12px;border-radius:3px;flex:none}
+.cchip[aria-pressed=true]{border-color:var(--neon);background:rgba(61,255,176,.10)}
+.cchip.smsb{border-color:rgba(139,92,246,.6);color:#c4b5fd}
+.swatches{display:flex;gap:10px;margin:2px 0 10px}
+.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--neon)}
+.btn.ghost{flex:0 0 auto;padding:0 18px;background:none!important;border:1.5px solid var(--neon);color:var(--neon);box-shadow:none}
+.copyrow{display:flex;gap:8px;align-items:center;margin:6px 0 0}
+.copyrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.06);border:1px solid var(--gline);border-radius:10px;padding:10px;font-size:13px;-webkit-user-select:all;user-select:all}
+ol.xs{padding-left:20px;margin:8px 0}ol.xs li{margin:8px 0;font-size:15px;line-height:1.45}
 @media(prefers-reduced-motion:reduce){body::before,.fill::after,.fab::before{animation:none!important}}
 </style>
 </head>
@@ -329,6 +355,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   <div class="note" id="demo" hidden><span>Это примеры. Добавь свою первую трату, и они исчезнут.</span><button id="nodemo">Убрать примеры</button></div>
   <button class="dcard" id="dcard" hidden></button>
   <div class="bigacts"><button class="bigb plus" id="addinc" aria-label="Добавить доход"><span class="bs">+</span><span class="bl">Доход</span></button><button class="bigb minus" id="add" aria-label="Добавить трату"><span class="bs">−</span><span class="bl">Трата</span></button></div>
+  <div class="cardsrow" id="cardsrow" data-nt></div>
   <button class="aicard" id="aicard" data-nt></button>
   <div id="list"></div>
   <button class="dcard" id="fbk" style="margin-top:22px"><span><b>💬 Оставить отзыв</b>Расскажите, что нравится и что улучшить</span><span aria-hidden="true">›</span></button>
@@ -349,6 +376,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
     <label class="big"><input id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Сумма"><span class="cs">₽</span></label>
     <p class="err" id="err"></p>
     <div class="chips" id="chips" role="group" aria-label="Категория"></div>
+    <div class="cchips" id="cchips" data-nt></div>
     <div class="two">
       <label class="fld">Заметка<input id="f-note" maxlength="60" placeholder="Например, Пятёрочка"></label>
       <label class="fld">Дата<input id="f-date" type="date"></label>
@@ -364,6 +392,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
     <label class="big"><input id="f-bud" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Доход"><span class="cs">₽</span></label>
     <p class="err" id="ierr"></p>
     <div class="chips" id="ichips" role="group" aria-label="Вид дохода"></div>
+    <div class="cchips" id="icchips" data-nt></div>
     <div class="two">
       <label class="fld">Заметка<input id="f-inote" maxlength="60" placeholder="Например, аванс"></label>
       <label class="fld">Дата<input id="f-idate" type="date"></label>
@@ -412,6 +441,41 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   </form>
 </div>
 
+<div class="scrim" id="cscrim">
+  <form class="sheet" id="cform" role="dialog" aria-modal="true" aria-labelledby="ctl" novalidate data-nt>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="ctl"></h2><button type="button" class="ib" id="cclose" aria-label="×" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cprev" id="cprev"></div>
+    <label class="fld"><span id="cl-name"></span><input id="c-name" maxlength="24" autocomplete="off"></label>
+    <div class="two"><label class="fld"><span id="cl-l4"></span><input id="c-l4" inputmode="numeric" maxlength="25" autocomplete="off" placeholder="1234"></label><label class="fld"><span id="cl-bal"></span><input id="c-bal" inputmode="decimal" autocomplete="off"></label></div>
+    <div class="swatches" id="c-col"></div>
+    <p class="ih" id="c-hint" style="margin:0 0 6px"></p>
+    <p class="err" id="cerr"></p>
+    <div class="acts"><button type="button" class="btn del" id="cdel" hidden></button><button class="btn" type="submit" id="csave"></button></div>
+    <div id="cops"></div>
+  </form>
+</div>
+
+<div class="scrim" id="sscrim">
+  <form class="sheet" id="sform" role="dialog" aria-modal="true" aria-labelledby="stl" novalidate data-nt>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="stl"></h2><button type="button" class="ib" id="sclose" aria-label="×" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="ih" id="s-hint" style="margin:4px 0 10px"></p>
+    <label class="fld"><textarea id="s-text" rows="5" maxlength="1000"></textarea></label>
+    <p class="err" id="serr"></p>
+    <div class="acts"><button type="button" class="btn ghost" id="spaste"></button><button class="btn" type="submit" id="sparse"></button></div>
+    <button type="button" class="dcard" id="sauto"><span><b id="sauto-t"></b><span id="sauto-s"></span></span><span aria-hidden="true">›</span></button>
+  </form>
+</div>
+
+<div class="scrim" id="xscrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xtl" data-nt>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="xtl"></h2><button type="button" class="ib" id="xclose" aria-label="×" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="xbody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><span id="tmsg">Удалено</span><button id="undo">Вернуть</button></div>
 
 <script>
@@ -451,7 +515,8 @@ let RATES={...RDEF},RT=0;try{const r=JSON.parse(localStorage.getItem('rashody.ra
 const conv=(v,f,t)=>(!f||!t||f===t||!RATES[f]||!RATES[t])?v:v/RATES[f]*RATES[t];
 function fx(o){if(!o)return;if(o.oa==null){o.oa=o.amt;o.oc=ccy}o.amt=o.oc===ccy?o.oa:Math.round(conv(o.oa,o.oc,ccy)*100)/100}
 function fxNew(o){o.oa=o.amt;o.oc=ccy;return o}
-function fxAll(){for(const i of items)fx(i);for(const i of incs)fx(i);for(const x of debts){fx(x);for(const p of x.pays||[])fx(p)}}
+let cards=[];try{cards=JSON.parse(localStorage.getItem('rashody.cards')||'[]')||[]}catch(e){}
+function fxAll(){for(const c of cards)fx(c);for(const i of items)fx(i);for(const i of incs)fx(i);for(const x of debts){fx(x);for(const p of x.pays||[])fx(p)}}
 const rateTxt=()=>{const u=ccy==='USD'?'UZS':ccy;return '1 $ = '+(CUR[u].pre?CUR[u].s+nf.format(Math.round(RATES[u]*100)/100):nf.format(Math.round(RATES[u]*100)/100)+' '+CUR[u].s)};
 async function loadRates(force){try{if(!force&&Date.now()-RT<6*36e5&&new Date(RT).toDateString()===new Date().toDateString())return;const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.rates)return;const n={};for(const k in RDEF)if(j.rates[k]>0)n[k]=j.rates[k];RATES={...RDEF,...n};RT=Date.now();try{localStorage.setItem('rashody.rates',JSON.stringify({t:RT,r:n}))}catch(e){}fxAll();saveLocal();render()}catch(e){}}
 const rub=v=>CUR[ccy].pre?CUR[ccy].s+nf.format(v):nf.format(v)+' '+CUR[ccy].s;
@@ -497,11 +562,11 @@ function loadLocal(){
   try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.items)){items=r.items;if(Array.isArray(r.debts))debts=r.debts;if(Array.isArray(r.incs))incs=r.incs;else if(r.income>0)incs=[{id:uid(),t:'salary',amt:r.income,note:'',date:ymd(new Date()),ts:Date.now()}];return true}}catch(e){}
   return false;
 }
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs,debts}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs,debts}));localStorage.setItem('rashody.cards',JSON.stringify(cards))}catch(e){}}
 
 function rline(){const e=$('rline');if(!e)return;const W={ru:['Курс','обновлён','сегодня в','примерный, обновится при интернете'],uz:['Kurs','yangilandi','bugun','taxminiy, internet bo\'lganda yangilanadi'],en:['Rate','updated','today at','approximate, updates when online']}[L]||[];const d=RT?new Date(RT):null;e.textContent=W[0]+': '+rateTxt()+' · '+(d?W[1]+' '+(d.toDateString()===new Date().toDateString()?W[2]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()):pad2(d.getDate())+'.'+pad2(d.getMonth()+1)):W[3])}
 function render(){
-  rline();
+  rline();renderCards();
   for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
   const y=view.getFullYear(),m=view.getMonth();
   $('mname').textContent=MON[m]+(y!==new Date().getFullYear()?' '+y:'');
@@ -533,7 +598,7 @@ function render(){
   $('list').innerHTML=keys.length?keys.map(k=>{
     const d=parse(k),t=k===tk?tr('Сегодня'):k===yk?tr('Вчера'):d.getDate()+' '+MONG[d.getMonth()]+', '+WD[d.getDay()];
     const s=days[k].reduce((a,i)=>a+(i.inc?0:i.amt),0);
-    return `<section class="day"><div class="dh"><span>${t}</span><b>${rub(Math.round(s*100)/100)}</b></div>`+days[k].map(i=>{if(i.inc){const t=IT[i.t]||IT.other;return `<button class="row" data-inc="${esc(i.id)}"><span class="ic" style="background:${t.c}">+</span><span class="rt"><b>${esc(i.note||t.n)}</b><span>${tr('Доход · ')}${esc(t.n)}</span></span><span class="amt" style="color:var(--acc)">+${rub(i.amt)}</span></button>`}const c=CAT[i.cat]||CAT.other;return `<button class="row" data-id="${esc(i.id)}"><span class="ic" style="background:${c.c}">${esc(c.n[0])}</span><span class="rt"><b>${esc(i.note||c.n)}</b><span>${esc(c.n)}</span></span><span class="amt">−${rub(i.amt)}</span></button>`}).join('')+'</section>';
+    return `<section class="day"><div class="dh"><span>${t}</span><b>${rub(Math.round(s*100)/100)}</b></div>`+days[k].map(i=>{if(i.inc){const t=IT[i.t]||IT.other;return `<button class="row" data-inc="${esc(i.id)}"><span class="ic" style="background:${t.c}">+</span><span class="rt"><b>${esc(i.note||t.n)}</b><span>${tr('Доход · ')}${esc(t.n)}${cardTag(i)}</span></span><span class="amt" style="color:var(--acc)">+${rub(i.amt)}</span></button>`}const c=CAT[i.cat]||CAT.other;return `<button class="row" data-id="${esc(i.id)}"><span class="ic" style="background:${c.c}">${esc(c.n[0])}</span><span class="rt"><b>${esc(i.note||c.n)}</b><span>${esc(c.n)}${cardTag(i)}</span></span><span class="amt">−${rub(i.amt)}</span></button>`}).join('')+'</section>';
   }).join(''):`<p class="empty">${tr('В этом месяце трат нет.')}<br>${tr('Нажми «−», чтобы добавить трату.')}</p>`;
   if(plan.length)$('list').insertAdjacentHTML('afterbegin',tr('<section class="day"><div class="dh"><span>Запланировано</span><b>')+rub(Math.round(planned*100)/100)+'</b></div>'+plan.map(p=>'<button class="row" data-plan="1" style="opacity:.75"><span class="ic" style="background:#b5483b">'+tr('Долги')[0]+tr('</span><span class="rt"><b>Долг: ')+esc(p.x.name)+tr('</b><span>Платёж по долгу · ещё не внесён</span></span><span class="amt">−')+rub(Math.round(p.a*100)/100)+'</span></button>').join('')+'</section>');
 }
@@ -569,8 +634,8 @@ $('form').addEventListener('submit',e=>{
   if(!(a>0)){$('err').textContent=tr('Введи сумму больше нуля');$('f-amt').focus();return}
   const date=$('f-date').value||ymd(new Date());
   const note=$('f-note').value.trim();
-  const wasEdit=!!(editing&&!editing.demo);if(editing&&!editing.demo){Object.assign(editing,{amt:Math.round(a*100)/100,cat:selCat,note,date});fxNew(editing);put(editing)}
-  else{dropDemo();const it=fxNew({id:uid(),cat:selCat,amt:Math.round(a*100)/100,note,date,ts:Date.now()});items.push(it);put(it)}
+  const wasEdit=!!(editing&&!editing.demo);if(editing&&!editing.demo){Object.assign(editing,{amt:Math.round(a*100)/100,cat:selCat,note,date,card:selCard});fxNew(editing);put(editing)}
+  else{dropDemo();const it=fxNew({id:uid(),cat:selCat,amt:Math.round(a*100)/100,note,date,ts:Date.now(),card:selCard});items.push(it);put(it)}
   const d=parse(date);view=new Date(d.getFullYear(),d.getMonth(),1);
   saveLocal();closeForm();render();
   if(wasEdit)buddy(tr('Исправил ✍️'),'joy');else if($('meter').classList.contains('over'))storm(tr('Перерасход! 😭'));else storm(tr('Минус ')+rub(Math.round(a*100)/100)+'… 😢');
@@ -602,7 +667,7 @@ $('ilist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
 $('setb').addEventListener('click',openInc);
 $('bclose').addEventListener('click',()=>$('bscrim').classList.remove('on'));
 $('bscrim').addEventListener('click',e=>{if(e.target===$('bscrim'))$('bscrim').classList.remove('on')});
-$('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(!(v>0)){$('ierr').textContent=tr('Введи сумму больше нуля');$('f-bud').focus();return}const date=$('f-idate').value||ymd(new Date());incs.push(fxNew({id:uid(),t:selIT,amt:Math.round(v*100)/100,note:$('f-inote').value.trim(),date,ts:Date.now()}));const dd=parse(date);view=new Date(dd.getFullYear(),dd.getMonth(),1);saveLocal();render();$('bscrim').classList.remove('on');buddy(tr('Ура, доход! 🤑'),'joy');moneyRain();kaching()});
+$('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(!(v>0)){$('ierr').textContent=tr('Введи сумму больше нуля');$('f-bud').focus();return}const date=$('f-idate').value||ymd(new Date());incs.push(fxNew({id:uid(),t:selIT,amt:Math.round(v*100)/100,note:$('f-inote').value.trim(),date,ts:Date.now(),card:selICard}));const dd=parse(date);view=new Date(dd.getFullYear(),dd.getMonth(),1);saveLocal();render();$('bscrim').classList.remove('on');buddy(tr('Ура, доход! 🤑'),'joy');moneyRain();kaching()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('bscrim').classList.remove('on')}});
 
 function mIdx(d){return d.getFullYear()*12+d.getMonth()}
@@ -652,6 +717,151 @@ $('rform').addEventListener('submit',async e=>{e.preventDefault();const text=$('
     if(!r.ok)throw new Error(r.status);
     $('rscrim').classList.remove('on');buddy(tr('Спасибо за отзыв! 💚'),'joy');lastDel=null;showToast(tr('Отзыв отправлен'));
   }catch(err){$('rerr').textContent=tr('Не получилось отправить. Проверьте интернет и попробуйте ещё раз.');$('rsend').disabled=false;$('rsend').textContent=tr('Отправить')}});
+/* ===== Cards & bank SMS ===== */
+const CT={ru:{
+add:'Карта',addT:'Новая карта',editT:'Карта',name:'Название',namePh:'Например, Humo Kapitalbank',l4:'Последние 4 цифры',bal:'Баланс сейчас',
+hint:'Полный номер карты не нужен — только последние 4 цифры, чтобы узнавать карту в SMS. Дальше баланс считается сам по тратам и доходам с этой карты.',
+full:'Полный номер не нужен — оставил только последние 4 цифры 🔒',save:'Сохранить',del:'Удалить',sure:'Точно удалить?',
+errName:'Напиши название карты',errL4:'Нужно ровно 4 цифры',errBal:'Введи баланс числом (можно 0)',cash:'💵 Наличные',
+ops:'Последние операции:',noops:'По этой карте операций пока нет.',saved:'Карта сохранена 💳',
+sms:'📩 Из SMS',smsT:'📩 Трата из SMS банка',smsHint:'Скопируй SMS от банка и вставь сюда — я сам найду сумму, карту и магазин, а ты только проверишь.',smsPh:'Например: HUMOCARD *1234: oplata 45 000.00 UZS; KORZINKA; balans 1 200 000 UZS',
+paste:'Вставить',parse:'Разобрать',smsErr:'Не нашёл сумму в тексте 🤔 Проверь, что скопировал всё SMS.',clipErr:'Не удалось прочитать буфер — вставь текст вручную (нажми и удерживай поле → Вставить).',
+autoT:'⚡ Автоматически из SMS',autoS:'Траты добавятся сами, как только придёт SMS от банка',added:'Из SMS добавлено: ',
+cards:'Карты',copy:'Копировать',copied:'Скопировано ✓',lUrl:'Адрес (URL)',lTok:'Твой личный код (token)',
+tokNote:'Код личный — никому его не показывай. По нему приложение забирает именно твои SMS.',
+stOk:'✅ Сервер для SMS работает. Новые траты появятся, когда откроешь приложение.',stNo:'⚠ Сервер для SMS ещё не подключён — автоматика заработает после его настройки.',stOff:'Нет интернета — проверю позже.',
+steps:'<p class="ih" style="margin-top:4px">Работает через приложение «Команды» на iPhone (iOS 17 и новее). Настроить нужно один раз:</p><ol class="xs"><li>Открой «Команды» → внизу <b>Автоматизация</b> → <b>+</b> → <b>Сообщение</b>.</li><li>В «Отправитель» выбери номер банка (или в «Сообщение содержит» напиши <b>UZS</b>). Выбери <b>Выполнять сразу</b> → <b>Далее</b> → <b>Новая пустая автоматизация</b>.</li><li>Добавь действие <b>Получить содержимое URL</b> и вставь в него адрес ниже.</li><li>Нажми на стрелку у действия: Метод — <b>POST</b>. Заголовки: <b>apikey</b> = ключ ниже.</li><li>Текст запроса — <b>JSON</b>. Добавь поле <b>token</b> (текст) = твой код ниже и поле <b>body</b> (текст) = переменная <b>Ввод команды</b> (это текст SMS).</li><li>Готово ✅ Теперь каждое SMS о списании или пополнении само попадёт в приложение.</li></ol>',
+cardsQ:'<b>Баланс по картам</b>'
+},uz:{
+add:'Karta',addT:'Yangi karta',editT:'Karta',name:'Nomi',namePh:'Masalan, Humo Kapitalbank',l4:'Oxirgi 4 raqam',bal:'Hozirgi balans',
+hint:"Kartaning to'liq raqami kerak emas — SMS da tanish uchun faqat oxirgi 4 raqam. Keyin balans shu kartadagi xarajat va daromadlar bo'yicha o'zi hisoblanadi.",
+full:"To'liq raqam kerak emas — faqat oxirgi 4 raqamni qoldirdim 🔒",save:'Saqlash',del:"O'chirish",sure:"Rostdan o'chirilsinmi?",
+errName:'Karta nomini yozing',errL4:"Aynan 4 ta raqam kerak",errBal:"Balansni raqamda kiriting (0 bo'lishi mumkin)",cash:'💵 Naqd',
+ops:'Oxirgi amallar:',noops:"Bu karta bo'yicha hali amal yo'q.",saved:'Karta saqlandi 💳',
+sms:'📩 SMS dan',smsT:'📩 Bank SMS idan xarajat',smsHint:"Bankdan kelgan SMS ni nusxalab, shu yerga qo'ying — summa, karta va do'konni o'zim topaman, siz faqat tekshirasiz.",smsPh:'Masalan: HUMOCARD *1234: oplata 45 000.00 UZS; KORZINKA; balans 1 200 000 UZS',
+paste:"Qo'yish",parse:'Tahlil qilish',smsErr:"Matnda summa topilmadi 🤔 SMS ni to'liq nusxalaganingizni tekshiring.",clipErr:"Buferni o'qib bo'lmadi — matnni qo'lda qo'ying (maydonni bosib turing → Qo'yish).",
+autoT:'⚡ SMS dan avtomatik',autoS:"Bankdan SMS kelishi bilan xarajatlar o'zi qo'shiladi",added:"SMS dan qo'shildi: ",
+cards:'Kartalar',copy:'Nusxalash',copied:'Nusxalandi ✓',lUrl:'Manzil (URL)',lTok:'Shaxsiy kodingiz (token)',
+tokNote:"Kod shaxsiy — hech kimga ko'rsatmang. Ilova aynan sizning SMS laringizni shu kod orqali oladi.",
+stOk:"✅ SMS serveri ishlayapti. Yangi xarajatlar ilovani ochganingizda paydo bo'ladi.",stNo:"⚠ SMS serveri hali ulanmagan — sozlangandan keyin avtomatika ishlaydi.",stOff:"Internet yo'q — keyinroq tekshiraman.",
+steps:"<p class=\"ih\" style=\"margin-top:4px\">iPhone dagi «Shortcuts» (Команды) ilovasi orqali ishlaydi (iOS 17 va yangi). Bir marta sozlash kerak:</p><ol class=\"xs\"><li>«Shortcuts» ni oching → pastda <b>Automation</b> → <b>+</b> → <b>Message</b>.</li><li>«Sender» da bank raqamini tanlang (yoki «Message contains» ga <b>UZS</b> yozing). <b>Run Immediately</b> ni tanlang → <b>Next</b> → <b>New Blank Automation</b>.</li><li><b>Get Contents of URL</b> amalini qo'shing va pastdagi manzilni qo'ying.</li><li>Amaldagi strelkani bosing: Method — <b>POST</b>. Headers: <b>apikey</b> = pastdagi kalit.</li><li>Request Body — <b>JSON</b>. <b>token</b> (text) = pastdagi kodingiz va <b>body</b> (text) = <b>Shortcut Input</b> o'zgaruvchisi (SMS matni) maydonlarini qo'shing.</li><li>Tayyor ✅ Endi har bir yechib olish yoki to'ldirish haqidagi SMS ilovaga o'zi tushadi.</li></ol>",
+cardsQ:"<b>Kartalar bo'yicha balans</b>"
+},en:{
+add:'Card',addT:'New card',editT:'Card',name:'Name',namePh:'e.g. Humo Kapitalbank',l4:'Last 4 digits',bal:'Current balance',
+hint:'You do not need the full card number — just the last 4 digits, so the card can be recognised in SMS. After that the balance updates itself from this card’s expenses and income.',
+full:'The full number is not needed — I kept only the last 4 digits 🔒',save:'Save',del:'Delete',sure:'Delete for sure?',
+errName:'Enter a card name',errL4:'Exactly 4 digits needed',errBal:'Enter the balance as a number (0 is fine)',cash:'💵 Cash',
+ops:'Latest transactions:',noops:'No transactions on this card yet.',saved:'Card saved 💳',
+sms:'📩 From SMS',smsT:'📩 Expense from bank SMS',smsHint:'Copy the SMS from your bank and paste it here — I will find the amount, card and shop, you just check it.',smsPh:'e.g. HUMOCARD *1234: oplata 45 000.00 UZS; KORZINKA; balans 1 200 000 UZS',
+paste:'Paste',parse:'Read it',smsErr:"Couldn't find an amount 🤔 Check that you copied the whole SMS.",clipErr:"Couldn't read the clipboard — paste the text manually (press and hold the field → Paste).",
+autoT:'⚡ Automatic from SMS',autoS:'Expenses are added by themselves as soon as the bank SMS arrives',added:'Added from SMS: ',
+cards:'Cards',copy:'Copy',copied:'Copied ✓',lUrl:'Address (URL)',lTok:'Your personal code (token)',
+tokNote:'The code is personal — never share it. The app uses it to fetch only your SMS.',
+stOk:'✅ The SMS server works. New expenses appear when you open the app.',stNo:'⚠ The SMS server is not connected yet — automation starts once it is set up.',stOff:'No internet — will check later.',
+steps:'<p class="ih" style="margin-top:4px">Works through the Shortcuts app on iPhone (iOS 17 or newer). Set it up once:</p><ol class="xs"><li>Open Shortcuts → <b>Automation</b> at the bottom → <b>+</b> → <b>Message</b>.</li><li>In “Sender” pick your bank’s number (or in “Message contains” type <b>UZS</b>). Choose <b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b>.</li><li>Add the <b>Get Contents of URL</b> action and paste the address below.</li><li>Tap the arrow on the action: Method — <b>POST</b>. Headers: <b>apikey</b> = the key below.</li><li>Request Body — <b>JSON</b>. Add <b>token</b> (text) = your code below and <b>body</b> (text) = the <b>Shortcut Input</b> variable (the SMS text).</li><li>Done ✅ Every debit or top-up SMS now lands in the app by itself.</li></ol>',
+cardsQ:'<b>Card balances</b>'
+}};
+const ct=k=>(CT[L]||CT.ru)[k]||CT.ru[k]||'';
+const CCOL=['linear-gradient(135deg,#00b37a,#00563f)','linear-gradient(135deg,#3b82f6,#1e3a8a)','linear-gradient(135deg,#a855f7,#4c1d95)','linear-gradient(135deg,#ff7a5c,#be185d)','linear-gradient(135deg,#374151,#030712)','linear-gradient(135deg,#e0b84a,#8a6100)'];
+let selCard='',selICard='',ecard=null,ccol=0;
+const lastCard=()=>{try{const v=localStorage.getItem('rashody.lastcard')||'';return cards.some(c=>c.id===v)?v:''}catch(e){return ''}};
+const setLast=v=>{try{localStorage.setItem('rashody.lastcard',v||'')}catch(e){}};
+function cardBal(c){let b=c.amt;for(const i of incs)if(i.card===c.id&&i.date>=c.date)b+=i.amt;for(const i of items)if(i.card===c.id&&!i.demo&&i.date>=c.date)b-=i.amt;return Math.round(b*100)/100}
+function cardTag(i){const c=i&&i.card&&cards.find(x=>x.id===i.card);return c?' · 💳'+esc(c.last4||c.name):''}
+function cardHTML(c){return '<button type="button" class="bcard" data-card="'+esc(c.id)+'" style="background:'+CCOL[c.color||0]+'"><span class="bn">'+esc(c.name)+'</span><span class="bb">'+rub(cardBal(c))+'</span><span class="bl"><span>'+(c.last4?'•••• '+esc(c.last4):'')+'</span><span>💳</span></span></button>'}
+function renderCards(){const r=$('cardsrow');if(!r)return;r.innerHTML=cards.map(cardHTML).join('')+'<button type="button" class="bcard addc" id="addcard"><b>+</b><span>'+ct('add')+'</span></button><button type="button" class="bcard addc" id="smscard"><b>📩</b><span>SMS</span></button>'}
+function cchipsHTML(sel){return '<button type="button" class="cchip" data-cid="" aria-pressed="'+(!sel)+'">'+ct('cash')+'</button>'+cards.map(c=>'<button type="button" class="cchip" data-cid="'+esc(c.id)+'" aria-pressed="'+(c.id===sel)+'"><i style="background:'+CCOL[c.color||0]+'"></i>'+esc(c.name)+(c.last4?' ·'+esc(c.last4):'')+'</button>').join('')}
+function renderCC(){$('cchips').innerHTML=cchipsHTML(selCard)+'<button type="button" class="cchip smsb" id="smsbtn">'+ct('sms')+'</button>';$('icchips').innerHTML=cards.length?cchipsHTML(selICard):''}
+const _oF=openForm;openForm=function(it){pendSync=null;_oF(it);selCard=it?(it.card||''):lastCard();renderCC()};
+const _oI=openInc;openInc=function(){pendSync=null;_oI();selICard=lastCard();renderCC()};
+$('cchips').addEventListener('click',e=>{if(e.target.closest('#smsbtn')){closeForm();openSms();return}const b=e.target.closest('[data-cid]');if(!b)return;selCard=b.dataset.cid;setLast(selCard);renderCC()});
+$('icchips').addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;selICard=b.dataset.cid;setLast(selICard);renderCC()});
+/* card sheet */
+function cprev(){const c={id:'p',name:$('c-name').value.trim()||ct('name'),last4:$('c-l4').value.replace(/\D/g,'').slice(-4),color:ccol,amt:0,date:'9999'};$('cprev').innerHTML=cardHTML(c).replace(rub(0),rub(parseFloat(($('c-bal').value||'0').replace(/\s/g,'').replace(',','.'))||0))}
+function swatch(){$('c-col').innerHTML=CCOL.map((g,i)=>'<button type="button" data-col="'+i+'" aria-pressed="'+(i===ccol)+'" style="background:'+g+'"></button>').join('')}
+function cops(){if(!ecard){$('cops').innerHTML='';return}const l=items.filter(i=>i.card===ecard.id&&!i.demo).map(i=>({...i,s:-1})).concat(incs.filter(i=>i.card===ecard.id).map(i=>({...i,s:1}))).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,6);
+  $('cops').innerHTML='<p class="ih">'+ct('ops')+'</p>'+(l.length?l.map(i=>{const d=parse(i.date),n=i.s>0?(i.note||(IT[i.t]||IT.other).n):(i.note||(CAT[i.cat]||CAT.other).n);return '<div class="irow"><span class="rt"><b>'+esc(n)+'</b><span>'+d.getDate()+' '+MONG[d.getMonth()]+'</span></span><span class="amt" style="color:'+(i.s>0?'var(--neon)':'inherit')+'">'+(i.s>0?'+':'−')+rub(i.amt)+'</span></div>'}).join(''):'<p class="ih">'+ct('noops')+'</p>')}
+function openCard(c){ecard=c||null;ccol=c?(c.color||0):cards.length%CCOL.length;$('ctl').textContent=c?ct('editT'):ct('addT');
+  $('cl-name').textContent=ct('name');$('cl-l4').textContent=ct('l4');$('cl-bal').textContent=ct('bal');$('c-name').placeholder=ct('namePh');
+  $('c-name').value=c?c.name:'';$('c-l4').value=c?(c.last4||''):'';$('c-bal').value=c?String(cardBal(c)).replace('.',','):'';$('c-bal').placeholder='0';
+  $('cerr').textContent='';$('c-hint').textContent=ct('hint');$('cdel').hidden=!c;$('cdel').textContent=ct('del');delete $('cdel').dataset.sure;$('csave').textContent=ct('save');
+  swatch();cprev();cops();$('cscrim').classList.add('on');if(!c)setTimeout(()=>$('c-name').focus(),60)}
+$('cardsrow').addEventListener('click',e=>{if(e.target.closest('#addcard'))return openCard();if(e.target.closest('#smscard'))return openSms();const b=e.target.closest('[data-card]');if(b){const c=cards.find(x=>x.id===b.dataset.card);if(c)openCard(c)}});
+$('c-col').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;ccol=+b.dataset.col;swatch();cprev()});
+$('c-l4').addEventListener('input',()=>{const d=$('c-l4').value.replace(/\D/g,'');if(d.length>4){$('c-l4').value=d.slice(-4);$('c-hint').textContent=ct('full')}else if($('c-l4').value!==d)$('c-l4').value=d;cprev()});
+$('c-name').addEventListener('input',cprev);$('c-bal').addEventListener('input',cprev);
+$('cclose').addEventListener('click',()=>$('cscrim').classList.remove('on'));
+$('cscrim').addEventListener('click',e=>{if(e.target===$('cscrim'))$('cscrim').classList.remove('on')});
+$('cdel').addEventListener('click',()=>{if(!ecard)return;const b=$('cdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent=ct('sure');return}cards=cards.filter(c=>c!==ecard);saveLocal();render();$('cscrim').classList.remove('on')});
+$('cform').addEventListener('submit',e=>{e.preventDefault();const name=$('c-name').value.trim(),l4=$('c-l4').value.replace(/\D/g,''),bv=$('c-bal').value.replace(/\s/g,'').replace(',','.'),b=bv===''?0:parseFloat(bv);
+  if(!name){$('cerr').textContent=ct('errName');return}if(l4&&l4.length!==4){$('cerr').textContent=ct('errL4');return}if(isNaN(b)){$('cerr').textContent=ct('errBal');return}
+  if(ecard){const delta=cardBal(ecard)-ecard.amt;Object.assign(ecard,{name,last4:l4,color:ccol,amt:Math.round((b-delta)*100)/100});fxNew(ecard)}
+  else{const c=fxNew({id:uid(),name,last4:l4,color:ccol,amt:Math.round(b*100)/100,date:ymd(new Date()),ts:Date.now()});cards.push(c);setLast(c.id)}
+  saveLocal();render();$('cscrim').classList.remove('on');buddy(ct('saved'),'joy')});
+/* SMS parsing */
+function numParse(s){s=s.replace(/[\s\u00a0]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/,/g,'');else if(/,\d{3}(?!\d)/.test(s)&&!/,\d{1,2}$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');return parseFloat(s)}
+const CURW={UZS:/^(uzs|сум|сўм|so'?m|soum|sum)$/i,USD:/^(usd|\$)$/i,RUB:/^(rub|rur|руб|₽)$/i,EUR:/^(eur|€)$/i,KZT:/^(kzt|₸)$/i};
+function curOf(w){for(const k in CURW)if(CURW[k].test(w))return k;return ''}
+const GC=[['shop',/uzum|wildberries|ozon|aliexpress|mediapark|texnomart|zara|waikiki|kiyim|одежд|mall|shop|store|магазин|savdo markaz/],['food',/korzinka|makro|havas|baraka|supermarket|market|produkt|продукт|oziq|carrefour|grocery|non ?voyxona/],['cafe',/kafe|cafe|coffee|кофе|restoran|restaurant|ресторан|evos|kfc|bellissimo|oqtepa|lavash|chayxana|choyxona|burger|pizza|pitsa|safia|starbucks|mcdonald/],['trans',/yandex ?go|taxi|такси|taksi|uber|mytaxi|metro|метро|benzin|бензин|azs|азс|neft|ayoqilg|parking|temir yo|avtobus/],['health',/apteka|аптек|dorixona|pharm|klinik|clinic|клиник|stomat|medic/],['phone',/beeline|ucell|uzmobile|mobiuz|humans|uztelecom|internet|turon|sarkor|comnet/],['fun',/kino|cinema|кино|playstation|steam|netflix|spotify|youtube|magic city|bowling/],['home',/kommunal|коммунал|hududgaz|\bgaz\b|elektr|энерг|issiq|\bsuv\b|suvoqova|vodokanal|toza hudud|ijara|аренд/]];
+function guessCat(s){for(const [c,r] of GC)if(r.test(s))return c;return 'other'}
+function parseSms(t){
+  t=String(t||'').replace(/\u00a0/g,' ');const low=t.toLowerCase();
+  const NUM="(\\d{1,3}(?:[ ,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)",CW="(UZS|USD|RUB|RUR|EUR|KZT|сум|сўм|so'?m|soum|sum|руб\\.?|\\$|€|₽|₸)";
+  const re=new RegExp(NUM+"\\s*"+CW+"(?![a-zа-я])|"+CW+"\\s*"+NUM,'gi');
+  const cands=[];let m;
+  while((m=re.exec(t))){const num=m[1]||m[4],cw=(m[2]||m[3]||'').replace('.','');const v=numParse(num);if(!(v>0))continue;
+    const before=low.slice(Math.max(0,m.index-24),m.index);const isBal=/(баланс|balans|balance|остат|ostat|qoldiq|dostupn|доступн|mavjud|limit|лимит)[^0-9]*$/.test(before);
+    cands.push({v,cur:curOf(cw)||ccy,isBal,i:m.index})}
+  let pick=cands.find(c=>!c.isBal);
+  if(!pick){const m2=/(summa|сумма|amount|miqdor)[^0-9]{0,8}(\d[\d ,.]*\d|\d)/i.exec(t);if(m2){const v=numParse(m2[2]);if(v>0)pick={v,cur:ccy,i:m2.index}}}
+  if(!pick)return null;
+  const bal=cands.find(c=>c.isBal);
+  const l4m=/(?:\*+|•+|x{2,}|\.{2,}|карт[аеуы]?\s*№?\s*|karta\s*|card\s*)(\d{4})(?!\d)/i.exec(t);
+  const INC=/popoln|zachisl|пополн|зачисл|поступ|kirim|to'ldir|toldir|tushum|received|credited|refill|top.?up|perevod na|перевод на|qabul|возврат|vozvrat|refund|cashback|кешбэк|кэшбэк/i;
+  const EXP=/pokupka|oplata|spisan|покупк|оплат|списан|xarid|to'lov|tolov|yechil|chiqim|payment|purchase|debit|снят|snyat|perevod s|перевод с|o'tkazma/i;
+  const type=INC.test(t)&&!EXP.test(t)?'inc':'exp';
+  const STOP=/^(UZS|USD|RUB|RUR|EUR|KZT|SUM|HUMO|HUMOCARD|UZCARD|UZKART|VISA|MASTERCARD|MASTER|CARD|KARTA|BALANS|BALANCE|POKUPKA|OPLATA|SPISANIE|POPOLNENIE|ZACHISLENIE|SUMMA|DATA|VREMYA|TASHKENT|TOSHKENT|UZB|UZ|OK|SMS|KOD|CODE|PAYMENT|PURCHASE|DEBIT|CREDIT|ОПЛАТА|ПОКУПКА|СПИСАНИЕ|ПОПОЛНЕНИЕ|БАЛАНС|КАРТА|СУМ|СУММА|ДОСТУПНО|ОСТАТОК|XARID|TO'LOV)$/;
+  let note='';const caps=t.match(/[A-ZА-ЯЁ][A-ZА-ЯЁ0-9&'.\- ]{2,40}/g)||[];
+  for(const c of caps){const words=c.trim().split(/\s+/).map(x=>x.replace(/[.\-]+$/,'')).filter(x=>x.length>1&&!STOP.test(x)&&!/^\d/.test(x));if(words.join('').replace(/[^A-ZА-ЯЁ]/g,'').length>=3){note=words.join(' ');break}}
+  note=note.slice(0,40).toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase());
+  return {type,amount:pick.v,cur:pick.cur,last4:l4m?l4m[1]:'',note,cat:guessCat(low),balance:bal?bal.v:null,balCur:bal?bal.cur:''};
+}
+function syncBal(c,p){if(!c||p.balance==null)return;const target=conv(p.balance,p.balCur||ccy,ccy),now=cardBal(c);c.amt=Math.round((c.amt+target-now)*100)/100;fxNew(c)}
+function addParsed(p,date){dropDemo();const c=p.last4?cards.find(x=>x.last4===p.last4):null;
+  const o={id:uid(),amt:p.amount,note:p.note,date,ts:Date.now(),card:c?c.id:'',src:'sms'};o.oa=p.amount;o.oc=CUR[p.cur]?p.cur:ccy;fx(o);
+  if(p.type==='inc'){o.t='other';incs.push(o)}else{o.cat=p.cat;items.push(o)}syncBal(c,p)}
+function fillParsed(p){const c=p.last4?cards.find(x=>x.last4===p.last4):null,a=Math.round(conv(p.amount,p.cur,ccy)*100)/100,v=String(a).replace('.',',');
+  if(p.type==='inc'){openInc();$('f-bud').value=v;$('f-inote').value=p.note;if(c){selICard=c.id;renderCC()}}
+  else{openForm();$('f-amt').value=v;$('f-note').value=p.note;selCat=p.cat;chips();if(c){selCard=c.id;renderCC()}}
+  pendSync=c&&p.balance!=null?{c,p}:null}
+let pendSync=null;
+function afterSave(sc){setTimeout(()=>{if(pendSync&&!$(sc).classList.contains('on')){syncBal(pendSync.c,pendSync.p);saveLocal();render()}if(!$(sc).classList.contains('on'))pendSync=null},0)}
+$('form').addEventListener('submit',()=>afterSave('scrim'));$('bform').addEventListener('submit',()=>afterSave('bscrim'));
+function openSms(){$('stl').textContent=ct('smsT');$('s-hint').textContent=ct('smsHint');$('s-text').placeholder=ct('smsPh');$('s-text').value='';$('serr').textContent='';
+  $('spaste').textContent=ct('paste');$('sparse').textContent=ct('parse');$('sauto-t').textContent=ct('autoT');$('sauto-s').textContent=ct('autoS');$('sscrim').classList.add('on')}
+$('sclose').addEventListener('click',()=>$('sscrim').classList.remove('on'));
+$('sscrim').addEventListener('click',e=>{if(e.target===$('sscrim'))$('sscrim').classList.remove('on')});
+$('spaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(t){$('s-text').value=t;$('serr').textContent=''}else $('serr').textContent=ct('clipErr')}catch(e){$('serr').textContent=ct('clipErr')}});
+$('sform').addEventListener('submit',e=>{e.preventDefault();const p=parseSms($('s-text').value);if(!p){$('serr').textContent=ct('smsErr');return}$('sscrim').classList.remove('on');fillParsed(p)});
+/* automatic SMS via iPhone Shortcuts -> Supabase */
+function smsToken(){let t='';try{t=localStorage.getItem('rashody.smstoken')||''}catch(e){}if(!t){const a=new Uint8Array(16);crypto.getRandomValues(a);t=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('rashody.smstoken',t)}catch(e){}}return t}
+function sbH(){const C=window.XOMA_CFG||{},h={apikey:C.key,'Content-Type':'application/json'};if((C.key||'').startsWith('eyJ'))h.Authorization='Bearer '+C.key;return h}
+let smsBusy=false;
+async function pullSms(){const C=window.XOMA_CFG||{};if(!C.url||!C.key||smsBusy)return 'off';try{if(!localStorage.getItem('rashody.smsauto'))return 'off'}catch(e){return 'off'}smsBusy=true;
+  try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/sms_pull',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:smsToken()})});if(!r.ok)return 'no';
+    const rows=await r.json();let n=0;if(Array.isArray(rows))for(const row of rows.sort((a,b)=>a.id-b.id)){const p=parseSms(row.body);if(!p)continue;addParsed(p,ymd(row.created_at?new Date(row.created_at):new Date()));n++}
+    if(n){const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);saveLocal();render();buddy(ct('added')+n,'joy')}return 'ok'}
+  catch(e){return 'err'}finally{smsBusy=false}}
+function crow(l,v){return '<div class="ih" style="margin:12px 0 0">'+esc(l)+'</div><div class="copyrow"><code>'+esc(v)+'</code><button type="button" class="sbtn" data-copy="'+esc(v)+'">'+ct('copy')+'</button></div>'}
+async function openAuto(){try{localStorage.setItem('rashody.smsauto','1')}catch(e){}const C=window.XOMA_CFG||{};
+  $('xtl').textContent=ct('autoT');$('xbody').innerHTML=ct('steps')+crow(ct('lUrl'),(C.url||'').replace(/\/$/,'')+'/rest/v1/sms_inbox')+crow('apikey',C.key||'')+crow(ct('lTok'),smsToken())+'<p class="ih">'+ct('tokNote')+'</p><p class="ih" id="xstat"></p>';
+  $('sscrim').classList.remove('on');$('xscrim').classList.add('on');const s=await pullSms();$('xstat').textContent=s==='ok'?ct('stOk'):s==='no'?ct('stNo'):ct('stOff')}
+$('sauto').addEventListener('click',openAuto);
+$('xclose').addEventListener('click',()=>$('xscrim').classList.remove('on'));
+$('xscrim').addEventListener('click',e=>{if(e.target===$('xscrim'))$('xscrim').classList.remove('on')});
+$('xbody').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=ct('copied')}catch(x){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of ['cscrim','sscrim','xscrim'])$(id).classList.remove('on')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullSms()});
 /* ===== AI assistant: local analysis, tips and forecasts ===== */
 const ME_NAME='Xoma';
 const AT={ru:{
@@ -982,6 +1192,7 @@ function aiAnswer(q){
   if(/инвест|вклад|депозит|акци|invest|deposit|stock|omonat|aksiya/.test(s))return [at('inv_title'),ul([at('inv_1'),at('inv_2'),at('inv_3')]),at('inv_d')].join('');
   if(/накоп|копить|скопить|отложить на|цель|мечт|goal|save up|saving for|want to save|save \d|хочу отложить|jamg'ar|yig'moq|maqsad/.test(s))return aiGoal(S,x);
   if(/купить|куплю|покупка за|позволить|хватит|хватает|потян|afford|can i buy|sotib ol|yetadimi|yetarmi/.test(s))return aiAfford(S,x);
+  if(cards.length&&/карт|баланс|karta|balans|card|balance/.test(s))return ct('cardsQ')+ul(cards.map(c=>esc(c.name)+(c.last4?' ·'+esc(c.last4):'')+' — <b>'+r0(cardBal(c))+'</b>'))+'<b>'+r0(cards.reduce((a,c)=>a+cardBal(c),0))+'</b>';
   if(/долг|кредит|займ|qarz|kredit|debt|loan/.test(s))return aiDebt();
   if(/сравн|прошл|прошед|compar|last month|vs |o'tgan|solishtir/.test(s))return aiCmp(S);
   if(/динамик|тренд|по месяц|истори|за полгода|trend|history|by month|oylar bo'yicha|dinamika/.test(s))return aiTrend(S);
@@ -1032,7 +1243,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   if(localStorage.getItem('rashody.day')!==t){localStorage.setItem('rashody.day',t);h('u-'+t)}
   if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('rashody.inst')){localStorage.setItem('rashody.inst','1');h('installs')}
 }catch(e){}})();
-loadLocal();fxAll();saveLocal();loadRates();
+loadLocal();fxAll();saveLocal();loadRates();pullSms();
+try{const q=new URLSearchParams(location.search).get('sms');if(q){history.replaceState(null,'',location.pathname);setTimeout(()=>{const p=parseSms(q);if(p)fillParsed(p)},400)}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadRates()});setInterval(()=>loadRates(),36e5);
 render();
 if(!LANG_SET)$('langpick').hidden=false;
