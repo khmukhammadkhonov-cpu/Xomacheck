@@ -861,7 +861,7 @@ $('xclose').addEventListener('click',()=>$('xscrim').classList.remove('on'));
 $('xscrim').addEventListener('click',e=>{if(e.target===$('xscrim'))$('xscrim').classList.remove('on')});
 $('xbody').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=ct('copied')}catch(x){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of ['cscrim','sscrim','xscrim'])$(id).classList.remove('on')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullSms()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullSms()});setInterval(()=>{if(!document.hidden)pullSms()},30000);
 /* ===== AI assistant: local analysis, tips and forecasts ===== */
 const ME_NAME='Xoma';
 const AT={ru:{
