@@ -557,7 +557,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-(function(){try{if(localStorage.getItem('rashody.me'))return;const B='https://abacus.jasoncameron.dev/hit/xomacheck-khm/',h=k=>fetch(B+k).catch(()=>{});const t=ymd(new Date());h('opens');h('d-'+t);
+(function(){try{if(localStorage.getItem('rashody.me'))return;const B='https://abacus.jasoncameron.dev/hit/xomacheck-khm/',h=(k,n=0)=>fetch(B+k).then(r=>{if(r.status===429&&n<5)setTimeout(()=>h(k,n+1),1200+Math.random()*800)}).catch(()=>{});const t=ymd(new Date());h('opens');h('d-'+t);
   if(!localStorage.getItem('rashody.seen')){localStorage.setItem('rashody.seen','1');h('users')}
   if(localStorage.getItem('rashody.day')!==t){localStorage.setItem('rashody.day',t);h('u-'+t)}
   if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('rashody.inst')){localStorage.setItem('rashody.inst','1');h('installs')}
