@@ -37,6 +37,10 @@ button,input,select{font:inherit;color:inherit}
 .ib:hover{background:rgba(255,255,255,.12)}
 .ib:focus-visible,.btn:focus-visible,.chip:focus-visible,.row:focus-visible{outline:3px solid #8fd9a8;outline-offset:2px}
 .lbl{color:var(--lime);opacity:.85;font-size:14px;margin:22px 0 0}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:22px}
+.lrow .lbl{margin:0}
+.cur{-webkit-appearance:none;appearance:none;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;min-height:32px;cursor:pointer}
+.cur option{color:#0f1a18;background:#fff}
 .total{font:700 clamp(44px,13vw,64px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.03em;margin:2px 0 0;white-space:nowrap}
 .total small{font-size:.5em;opacity:.7;margin-left:4px}
 .meter{margin-top:18px}
@@ -113,7 +117,7 @@ button,input,select{font:inherit;color:inherit}
         <button class="ib" id="next" aria-label="Следующий месяц"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
-    <p class="lbl">Потрачено за месяц</p>
+    <div class="lrow"><p class="lbl">Потрачено за месяц</p><select class="cur" id="cur" aria-label="Валюта"></select></div>
     <p class="total" id="total">0 ₽</p>
     <div class="meter" id="meter">
       <div class="mrow"><span id="mleft">—</span><button id="setb">Бюджет: <b id="bval">—</b></button></div>
@@ -135,7 +139,7 @@ button,input,select{font:inherit;color:inherit}
   <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="ft" novalidate>
     <div class="grab"></div>
     <div class="sh"><h2 id="ft">Новая трата</h2><button type="button" class="ib" id="close" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="big"><input id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Сумма"><span>₽</span></label>
+    <label class="big"><input id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Сумма"><span class="cs">₽</span></label>
     <p class="err" id="err"></p>
     <div class="chips" id="chips" role="group" aria-label="Категория"></div>
     <div class="two">
@@ -150,7 +154,7 @@ button,input,select{font:inherit;color:inherit}
   <form class="sheet" id="bform" role="dialog" aria-modal="true" aria-labelledby="bt" novalidate>
     <div class="grab"></div>
     <div class="sh"><h2 id="bt">Бюджет на месяц</h2><button type="button" class="ib" id="bclose" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="big"><input id="f-bud" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Бюджет"><span>₽</span></label>
+    <label class="big"><input id="f-bud" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Бюджет"><span class="cs">₽</span></label>
     <p class="err">&nbsp;</p>
     <div class="acts"><button class="btn" type="submit">Сохранить</button></div>
   </form>
@@ -178,7 +182,9 @@ const LS='rashody.v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
-const rub=v=>nf.format(v)+' ₽';
+const CUR={UZS:{n:'Сум',s:'сум'},RUB:{n:'Рубль',s:'₽'},USD:{n:'Доллар',s:'$',pre:1},EUR:{n:'Евро',s:'€'},KZT:{n:'Тенге',s:'₸'}};
+let ccy='RUB';try{const c=localStorage.getItem('rashody.cur');if(CUR[c])ccy=c}catch(e){}
+const rub=v=>CUR[ccy].pre?CUR[ccy].s+nf.format(v):nf.format(v)+' '+CUR[ccy].s;
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -201,6 +207,7 @@ function loadLocal(){
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),budget}))}catch(e){}}
 
 function render(){
+  for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
   const y=view.getFullYear(),m=view.getMonth();
   $('mname').textContent=MON[m]+(y!==new Date().getFullYear()?' '+y:'');
   const mon=items.filter(i=>{const d=parse(i.date);return d.getFullYear()===y&&d.getMonth()===m});
@@ -287,6 +294,9 @@ $('bscrim').addEventListener('click',e=>{if(e.target===$('bscrim'))$('bscrim').c
 $('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(v>0){budget=Math.round(v);saveLocal();putBudget();render()}$('bscrim').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('bscrim').classList.remove('on')}});
 
+$('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s+' · '+c.n+'</option>').join('');
+$('cur').value=ccy;
+$('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}render()});
 if(!loadLocal()){items=sample();demo=true}
 render();
 
