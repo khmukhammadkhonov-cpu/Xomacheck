@@ -120,7 +120,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="lrow"><p class="lbl">Потрачено за месяц</p><select class="cur" id="cur" aria-label="Валюта"></select></div>
     <p class="total" id="total">0 ₽</p>
     <div class="meter" id="meter">
-      <div class="mrow"><span id="mleft">—</span><button id="setb">Бюджет: <b id="bval">—</b></button></div>
+      <div class="mrow"><span id="mleft">—</span><button id="setb">Доход: <b id="bval">—</b></button></div>
       <div class="track"><div class="fill" id="fill" style="width:0"></div></div>
     </div>
     <div class="strip" id="strip" aria-hidden="true"></div>
@@ -153,9 +153,9 @@ button,input,select{font:inherit;color:inherit}
 <div class="scrim" id="bscrim">
   <form class="sheet" id="bform" role="dialog" aria-modal="true" aria-labelledby="bt" novalidate>
     <div class="grab"></div>
-    <div class="sh"><h2 id="bt">Бюджет на месяц</h2><button type="button" class="ib" id="bclose" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="big"><input id="f-bud" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Бюджет"><span class="cs">₽</span></label>
-    <p class="err">&nbsp;</p>
+    <div class="sh"><h2 id="bt">Ваш доход за месяц</h2><button type="button" class="ib" id="bclose" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="big"><input id="f-bud" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Доход"><span class="cs">₽</span></label>
+    <p class="err" style="color:var(--mute)">Сколько вы получаете в месяц. От этой суммы считается остаток.</p>
     <div class="acts"><button class="btn" type="submit">Сохранить</button></div>
   </form>
 </div>
@@ -178,7 +178,7 @@ const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-const LS='rashody.v1';
+const LS='rashody.v2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
@@ -190,7 +190,7 @@ const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-let items=[],budget=40000,demo=false;
+let items=[],budget=0,demo=false;
 let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
 let db=null,col=null,editing=null,selCat='food',lastDel=null,tt=null;
 
@@ -201,10 +201,10 @@ function sample(){
   return out;
 }
 function loadLocal(){
-  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.items)){items=r.items;if(r.budget>0)budget=r.budget;return true}}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.items)){items=r.items;if(r.income>0)budget=r.income;return true}}catch(e){}
   return false;
 }
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),budget}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),income:budget}))}catch(e){}}
 
 function render(){
   for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
@@ -213,13 +213,13 @@ function render(){
   const mon=items.filter(i=>{const d=parse(i.date);return d.getFullYear()===y&&d.getMonth()===m});
   const sum=mon.reduce((a,i)=>a+i.amt,0);
   $('total').textContent=rub(Math.round(sum*100)/100);
-  $('bval').textContent=rub(budget);
+  $('bval').textContent=budget>0?rub(budget):'не указан';
   const left=budget-sum,pct=budget>0?Math.min(100,sum/budget*100):0;
   $('fill').style.width=pct+'%';
   $('meter').classList.toggle('over',left<0);
   const now=new Date(),cur=now.getFullYear()===y&&now.getMonth()===m;
-  let lt=left>=0?'Осталось '+rub(Math.round(left)):'Перерасход '+rub(Math.round(-left));
-  if(cur&&left>0){const dl=new Date(y,m+1,0).getDate()-now.getDate()+1;lt+=' · '+rub(Math.floor(left/dl))+' в день'}
+  let lt=!(budget>0)?'Сначала впишите доход':left>=0?'Осталось '+rub(Math.round(left)):'Перерасход '+rub(Math.round(-left));
+  if(cur&&budget>0&&left>0){const dl=new Date(y,m+1,0).getDate()-now.getDate()+1;lt+=' · '+rub(Math.floor(left/dl))+' в день'}
   $('mleft').textContent=lt;
   const by={};for(const i of mon)by[i.cat]=(by[i.cat]||0)+i.amt;
   const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -282,13 +282,14 @@ $('del').addEventListener('click',()=>{
 function showToast(m){$('tmsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
 $('undo').addEventListener('click',()=>{if(lastDel){items.push(lastDel);put(lastDel);lastDel=null;saveLocal();render()}$('toast').classList.remove('on')});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;const it=items.find(i=>i.id===b.dataset.id);if(it)openForm(it)});
-$('add').addEventListener('click',()=>openForm());
+$('add').addEventListener('click',()=>budget>0?openForm():openInc());
 $('close').addEventListener('click',closeForm);
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeForm()});
 $('prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
 $('next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
 $('nodemo').addEventListener('click',()=>{dropDemo();render()});
-$('setb').addEventListener('click',()=>{$('f-bud').value=budget;$('bscrim').classList.add('on');setTimeout(()=>$('f-bud').focus(),60)});
+function openInc(){$('f-bud').value=budget>0?budget:'';$('bscrim').classList.add('on');setTimeout(()=>$('f-bud').focus(),60)}
+$('setb').addEventListener('click',openInc);
 $('bclose').addEventListener('click',()=>$('bscrim').classList.remove('on'));
 $('bscrim').addEventListener('click',e=>{if(e.target===$('bscrim'))$('bscrim').classList.remove('on')});
 $('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(v>0){budget=Math.round(v);saveLocal();putBudget();render()}$('bscrim').classList.remove('on')});
@@ -297,8 +298,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('bscr
 $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s+' · '+c.n+'</option>').join('');
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}render()});
-if(!loadLocal()){items=sample();demo=true}
+loadLocal();
 render();
+if(!(budget>0))openInc();
 
 }
 </script>
