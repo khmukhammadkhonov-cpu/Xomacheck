@@ -104,6 +104,21 @@ button,input,select{font:inherit;color:inherit}
 .toast button{background:none;border:0;color:#8fd9a8;font-weight:600;min-height:40px;padding:0 12px;cursor:pointer}
 .sync{font-size:13px;color:var(--mute);text-align:center;margin:28px 0 0}
 .ih{font-size:14px;color:var(--mute);margin:18px 0 0}
+.dcard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:16px 0 0;padding:12px 14px;border:0;border-radius:14px;background:var(--card);cursor:pointer;text-align:left;min-height:56px;font-size:14px;color:var(--mute)}
+.dcard b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
+.debt{padding:12px 0;border-bottom:1px solid var(--line)}
+.debt .top2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.debt .top2 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debt .meta{font-size:14px;color:var(--mute);margin-top:2px}
+.debt .late{color:var(--coral)}
+.debt .bar2{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.debt .bar2 i{display:block;height:100%;background:var(--acc)}
+.debt .dacts{display:flex;gap:8px;margin-top:10px;align-items:center}
+.debt .dacts input{flex:1;font-size:16px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;color:var(--ink)}
+.sbtn{border:1.5px solid var(--acc);background:none;color:var(--acc);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sbtn.red{border-color:var(--coral);color:var(--coral)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 0 8px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:#00463c}
 .irow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .irow .x{border:0;background:none;color:var(--coral);min-height:40px;min-width:40px;cursor:pointer;font-size:22px;line-height:1}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
@@ -132,6 +147,7 @@ button,input,select{font:inherit;color:inherit}
 </header>
 <main class="wrap">
   <div class="note" id="demo" hidden><span>Это примеры. Добавь свою первую трату, и они исчезнут.</span><button id="nodemo">Убрать примеры</button></div>
+  <button class="dcard" id="dcard"></button>
   <div id="list"></div>
   <p class="sync" id="sync">Сохраняется на этом устройстве</p>
   <div class="pad"></div>
@@ -169,6 +185,23 @@ button,input,select{font:inherit;color:inherit}
   </form>
 </div>
 
+<div class="scrim" id="dscrim">
+  <form class="sheet" id="dform" role="dialog" aria-modal="true" aria-labelledby="dt" novalidate>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="dt">Долги</h2><button type="button" class="ib" id="dclose" aria-label="Закрыть" style="color:var(--mute)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="dlist"></div>
+    <p class="ih">Новый долг</p>
+    <label class="fld" style="margin-top:8px">Кому или за что<input id="f-dname" maxlength="40" placeholder="Например, кредит за телефон"></label>
+    <div class="two">
+      <label class="fld">Общая сумма<input id="f-damt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="fld">Вернуть до<input id="f-ddate" type="date"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-dmon" checked>Возвращать по месяцам</label>
+    <p class="err" id="derr"></p>
+    <div class="acts"><button class="btn" type="submit">Добавить долг</button></div>
+  </form>
+</div>
+
 <div class="toast" id="toast"><span id="tmsg">Удалено</span><button id="undo">Вернуть</button></div>
 
 <script>
@@ -182,6 +215,7 @@ const CATS=[
   {id:'health',n:'Здоровье',c:'#1aa3a3'},
   {id:'fun',n:'Развлечения',c:'#c9a215'},
   {id:'phone',n:'Связь',c:'#6b7c93'},
+  {id:'debt',n:'Долги',c:'#b5483b'},
   {id:'other',n:'Другое',c:'#8b8f8e'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const ITYPES=[{id:'salary',n:'Зарплата',c:'#2f9e5b'},{id:'side',n:'Подработка',c:'#e0803a'},{id:'other',n:'Другое',c:'#2f6fd6'}];
@@ -202,7 +236,7 @@ const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-let items=[],incs=[],budget=0,demo=false;
+let items=[],incs=[],debts=[],budget=0,demo=false;
 let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
 let db=null,col=null,editing=null,selCat='food',lastDel=null,tt=null;
 
@@ -213,10 +247,10 @@ function sample(){
   return out;
 }
 function loadLocal(){
-  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.items)){items=r.items;if(Array.isArray(r.incs))incs=r.incs;else if(r.income>0)incs=[{id:uid(),t:'salary',amt:r.income,note:'',date:ymd(new Date()),ts:Date.now()}];return true}}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.items)){items=r.items;if(Array.isArray(r.debts))debts=r.debts;if(Array.isArray(r.incs))incs=r.incs;else if(r.income>0)incs=[{id:uid(),t:'salary',amt:r.income,note:'',date:ymd(new Date()),ts:Date.now()}];return true}}catch(e){}
   return false;
 }
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs,debts}))}catch(e){}}
 
 function render(){
   for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
@@ -241,6 +275,7 @@ function render(){
   $('strip').style.display=cs.length?'flex':'none';
   $('cats').innerHTML=cs.map(([c,v])=>`<li><i class="dot" style="background:${CAT[c]?.c||'#888'}"></i><span class="n">${esc(CAT[c]?.n||'Другое')}</span><span class="v">${rub(Math.round(v))}</span></li>`).join('');
   $('demo').hidden=!demo;
+  renderDebts();
   const days={};for(const i of mon.concat(imon.map(x=>({...x,inc:true}))).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts))(days[i.date]=days[i.date]||[]).push(i);
   const tk=ymd(now),yk=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
   const keys=Object.keys(days);
@@ -289,7 +324,7 @@ $('form').addEventListener('submit',e=>{
 });
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;selCat=b.dataset.c;for(const c of $('chips').children)c.setAttribute('aria-pressed',c.dataset.c===selCat)});
 $('del').addEventListener('click',()=>{
-  if(!editing)return;const it=editing;items=items.filter(i=>i!==it);
+  if(!editing)return;const it=editing;items=items.filter(i=>i!==it);for(const x of debts)x.pays=x.pays.filter(p=>p.eid!==it.id);
   if(!it.demo){remove(it.id);lastDel=it;showToast('Трата удалена')}
   saveLocal();closeForm();render();
 });
@@ -313,6 +348,35 @@ $('bscrim').addEventListener('click',e=>{if(e.target===$('bscrim'))$('bscrim').c
 $('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(!(v>0)){$('ierr').textContent='Введи сумму больше нуля';$('f-bud').focus();return}const date=$('f-idate').value||ymd(new Date());incs.push({id:uid(),t:selIT,amt:Math.round(v*100)/100,note:$('f-inote').value.trim(),date,ts:Date.now()});const dd=parse(date);view=new Date(dd.getFullYear(),dd.getMonth(),1);saveLocal();render();$('bscrim').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('bscrim').classList.remove('on')}});
 
+function mIdx(d){return d.getFullYear()*12+d.getMonth()}
+function dInfo(x){const now=new Date(),cm=mIdx(now);const paid=x.pays.reduce((a,p)=>a+p.amt,0);const before=x.pays.filter(p=>mIdx(parse(p.date))<cm).reduce((a,p)=>a+p.amt,0);const thisM=paid-before;const left=Math.max(0,Math.round((x.amt-paid)*100)/100);const due=parse(x.due);const ml=Math.max(1,mIdx(due)-cm+1);const per=x.mon?Math.ceil(Math.max(0,x.amt-before)/ml):0;const late=left>0&&ymd(now)>x.due;const need=x.mon?Math.max(0,Math.min(left,per-thisM)):0;return{paid,left,thisM,per,ml,late,due,need}}
+function renderDebts(){
+  const act=debts.filter(x=>dInfo(x).left>0);
+  if(!debts.length)$('dcard').innerHTML='<span><b>Долги</b>Нажми, чтобы добавить долг</span><span aria-hidden="true">+</span>';
+  else{const L=act.reduce((a,x)=>a+dInfo(x).left,0),need=act.reduce((a,x)=>a+dInfo(x).need,0),late=act.some(x=>dInfo(x).late);$('dcard').innerHTML='<span><b>Долги: '+rub(L)+'</b>'+(late?'<span style="color:var(--coral)">Есть просроченный долг</span>':need>0?'В этом месяце вернуть '+rub(need):act.length?'В этом месяце всё внесено':'Все долги закрыты')+'</span><span aria-hidden="true">›</span>'}
+  $('dlist').innerHTML=debts.map(x=>{const i=dInfo(x),pct=x.amt>0?Math.min(100,i.paid/x.amt*100):0,dd=i.due.getDate()+' '+MONG[i.due.getMonth()]+' '+i.due.getFullYear();
+    const meta=i.left<=0?'Долг закрыт':i.late?'<span class="late">Просрочен, срок был '+dd+'</span>':'Вернуть до '+dd+(x.mon?' · '+rub(i.per)+' в месяц, осталось '+i.ml+' мес.':'');
+    const mnote=x.mon&&i.left>0&&!i.late?'<div class="meta">В этом месяце внесено '+rub(i.thisM)+' из '+rub(Math.min(i.per,i.left+i.thisM))+'</div>':'';
+    const sug=i.left<=0?'':(x.mon&&!i.late?(i.need||''):i.left);
+    return '<div class="debt" data-d="'+esc(x.id)+'"><div class="top2"><b>'+esc(x.name)+'</b><span class="amt">'+rub(i.left)+'</span></div><div class="meta">'+meta+'</div>'+mnote+'<div class="meta">Возвращено '+rub(i.paid)+' из '+rub(x.amt)+'</div><div class="bar2"><i style="width:'+pct+'%"></i></div><div class="dacts">'+(i.left>0?'<input inputmode="decimal" placeholder="Сумма платежа" value="'+sug+'" aria-label="Сумма платежа"><button type="button" class="sbtn" data-pay>Внести</button>':'')+'<button type="button" class="sbtn red" data-ddel>Удалить</button></div></div>'}).join('')||'<p class="ih" style="margin-top:4px">Долгов пока нет.</p>';
+}
+function openDebts(){$('derr').textContent='';renderDebts();$('dscrim').classList.add('on')}
+$('dcard').addEventListener('click',openDebts);
+$('dclose').addEventListener('click',()=>$('dscrim').classList.remove('on'));
+$('dscrim').addEventListener('click',e=>{if(e.target===$('dscrim'))$('dscrim').classList.remove('on')});
+$('dform').addEventListener('submit',e=>{e.preventDefault();const name=$('f-dname').value.trim(),a=parseFloat($('f-damt').value.replace(/\s/g,'').replace(',','.')),due=$('f-ddate').value;
+  if(!name){$('derr').textContent='Напиши, кому или за что долг';$('f-dname').focus();return}
+  if(!(a>0)){$('derr').textContent='Введи сумму долга больше нуля';$('f-damt').focus();return}
+  if(!due){$('derr').textContent='Выбери дату, до которой нужно вернуть';return}
+  debts.push({id:uid(),name,amt:Math.round(a*100)/100,due,mon:$('f-dmon').checked,pays:[],ts:Date.now()});
+  $('f-dname').value='';$('f-damt').value='';$('f-ddate').value='';$('derr').textContent='';saveLocal();render()});
+$('dlist').addEventListener('click',e=>{const row=e.target.closest('.debt');if(!row)return;const x=debts.find(d=>d.id===row.dataset.d);if(!x)return;
+  const del=e.target.closest('[data-ddel]');
+  if(del){if(del.dataset.sure){debts=debts.filter(d=>d!==x);saveLocal();render()}else{del.dataset.sure=1;del.textContent='Точно удалить?'}return}
+  if(e.target.closest('[data-pay]')){const inp=row.querySelector('input'),v=parseFloat(inp.value.replace(/\s/g,'').replace(',','.'));if(!(v>0)){inp.focus();return}
+    const amt=Math.round(Math.min(v,dInfo(x).left)*100)/100,date=ymd(new Date()),it={id:uid(),cat:'debt',amt,note:'Долг: '+x.name,date,ts:Date.now()};
+    items.push(it);put(it);x.pays.push({amt,date,eid:it.id});const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);saveLocal();render();lastDel=null;showToast('Платёж записан в траты')}
+});
 $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s+' · '+c.n+'</option>').join('');
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}render()});
