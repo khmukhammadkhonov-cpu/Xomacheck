@@ -227,7 +227,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .rn{position:absolute;left:14%;width:72%;top:0;height:100%;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 .dr{position:absolute;top:-20px;width:2px;height:18px;background:linear-gradient(transparent,#a9d0ff);border-radius:2px;opacity:.8;animation:drop .7s linear infinite}
 @keyframes drop{from{transform:translate(0,0) rotate(12deg)}to{transform:translate(-36px,360px) rotate(12deg)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){body::before,.fill::after,.fab::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -340,7 +340,7 @@ const CUR={UZS:{n:'Сум',s:'сум'},RUB:{n:'Рубль',s:'₽'},USD:{n:'До
 let ccy='RUB';try{const c=localStorage.getItem('rashody.cur');if(CUR[c])ccy=c}catch(e){}
 const rub=v=>CUR[ccy].pre?CUR[ccy].s+nf.format(v):nf.format(v)+' '+CUR[ccy].s;
 let tAnim=0;
-function countTo(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=rub(to);return}cancelAnimationFrame(tAnim);const t0=performance.now(),D=700;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=rub(k<1?Math.round(from+(to-from)*e):to);if(k<1)tAnim=requestAnimationFrame(step)};tAnim=requestAnimationFrame(step);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function countTo(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=rub(to);return}cancelAnimationFrame(tAnim);const t0=performance.now(),D=700;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=rub(k<1?Math.round(from+(to-from)*e):to);if(k<1)tAnim=requestAnimationFrame(step)};tAnim=requestAnimationFrame(step);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 let bt=0;
 function buddy(msg,mood){const b=$('buddy');if(!b)return;b.classList.remove('joy','sad','peek','talk');void b.offsetWidth;if(mood)b.classList.add(mood);if(msg){$('bub').textContent=msg;b.classList.add('talk')}clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('talk','joy','sad'),2600)}
 const PH=['Я слежу за бюджетом 👀','Не трать всё сразу 😉','Копим на мечту!','Ты молодец 💪','Записывай каждую трату','Деньги любят счёт'];
