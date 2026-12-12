@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#050b0a">
 <link rel="icon" href="icon-512.png">
 <title>Статистика · Расходы</title>
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -44,6 +45,20 @@ h1{font:700 26px/1.1 'Space Grotesk',sans-serif;margin:0}
 .sw input{width:22px;height:22px;accent-color:#3dffb0}
 .note{font-size:13px;color:#93a39f;margin-top:16px;line-height:1.6}
 .err{color:#ffb3a7}
+.rvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lf{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.lf input{flex:1;min-width:160px;font:16px Inter,sans-serif;color:#eef3f1;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;min-height:44px}
+.lf input:focus{outline:none;border-color:#3dffb0}
+.sum{display:flex;gap:18px;align-items:center;margin:10px 0 6px;flex-wrap:wrap}
+.sum .big{font:700 34px 'Space Grotesk',sans-serif}
+.st{color:#ffd84f;letter-spacing:2px;text-shadow:0 0 10px rgba(255,216,79,.4)}
+.st .off{color:rgba(255,255,255,.18);text-shadow:none}
+.rvi{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.rvi .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.rvm{font-size:13px;color:#93a39f}
+.rvt{margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.del{border:1px solid rgba(255,111,89,.6);color:#ff9a8a;background:none;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}
+.lo{background:none;border:0;color:#93a39f;text-decoration:underline;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -65,6 +80,11 @@ h1{font:700 26px/1.1 'Space Grotesk',sans-serif;margin:0}
     <h2>Последние 14 дней</h2>
     <div class="lg"><span><i style="background:#3dffb0"></i>люди</span><span><i style="background:#4fd1ff"></i>открытия</span></div>
     <div class="ch" id="ch"></div>
+  </div>
+
+  <div class="card" id="rv">
+    <div class="rvh"><h2>💬 Отзывы</h2><span class="upd" id="rvs"></span></div>
+    <div id="rvbody"><p class="note">Загрузка…</p></div>
   </div>
 
   <div class="card">
@@ -97,7 +117,46 @@ h1{font:700 26px/1.1 'Space Grotesk',sans-serif;margin:0}
   }
   try{$('me').checked=!!localStorage.getItem('rashody.me')}catch(e){}
   $('me').addEventListener('change',function(){try{if(this.checked)localStorage.setItem('rashody.me','1');else localStorage.removeItem('rashody.me')}catch(e){}});
-  $('rf').addEventListener('click',load);
+  var C=window.XOMA_CFG||{},AK='rashody.adm';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function api(path,body){var h={'apikey':C.key,'Content-Type':'application/json'};if(C.key.indexOf('eyJ')===0)h.Authorization='Bearer '+C.key;
+    return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw (j||{message:'HTTP '+r.status});return j})})}
+  function stars(n){var s='';for(var i=1;i<=5;i++)s+=i<=n?'★':'<span class="off">★</span>';return '<span class="st">'+s+'</span>'}
+  function getPw(){try{return localStorage.getItem(AK)||sessionStorage.getItem(AK)}catch(e){return null}}
+  function setPw(p,rem){try{if(rem)localStorage.setItem(AK,p);else sessionStorage.setItem(AK,p)}catch(e){}}
+  function clrPw(){try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}}
+  function loginForm(err){
+    $('rvbody').innerHTML='<p class="note" style="margin-top:6px">Введите пароль, чтобы читать отзывы.</p><form class="lf" id="lf"><input type="password" id="pw" placeholder="Пароль" autocomplete="current-password"><button class="rb">Войти</button></form><label class="sw" style="margin-top:10px;font-size:14px"><input type="checkbox" id="rem" checked> Запомнить на этом устройстве</label><p class="err" id="lerr">'+esc(err||'')+'</p>';
+    $('lf').addEventListener('submit',function(e){e.preventDefault();var p=$('pw').value;if(!p)return;setPw(p,$('rem').checked);loadRev()});
+  }
+  function setForm(err){
+    $('rvbody').innerHTML='<p class="note" style="margin-top:6px">Первый вход: придумайте пароль для чтения отзывов (минимум 6 символов). Его будете знать только вы.</p><form class="lf" id="sf"><input type="password" id="p1" placeholder="Новый пароль" autocomplete="new-password"><input type="password" id="p2" placeholder="Повторите пароль" autocomplete="new-password"><button class="rb">Сохранить</button></form><p class="err" id="serr">'+esc(err||'')+'</p>';
+    $('sf').addEventListener('submit',function(e){e.preventDefault();var a=$('p1').value,b=$('p2').value;
+      if(a.length<6)return setForm('Пароль должен быть не короче 6 символов');if(a!==b)return setForm('Пароли не совпадают');
+      api('rpc/set_admin_password',{pass:a}).then(function(ok){if(!ok)return loginForm('Пароль уже был задан раньше. Войдите с ним.');setPw(a,true);loadRev()}).catch(function(){setForm('Не получилось сохранить, попробуйте ещё раз')})});
+  }
+  function loadRev(){
+    var pw=getPw();if(!pw)return loginForm();
+    $('rvs').textContent='Загрузка…';
+    api('rpc/get_reviews',{pass:pw}).then(function(list){
+      list=list||[];var rated=list.filter(function(r){return r.rating}),avg=rated.length?rated.reduce(function(a,r){return a+r.rating},0)/rated.length:0;
+      var h='<div class="sum"><div><div class="big">'+list.length+'</div><div class="rvm">отзывов</div></div>'+(rated.length?'<div><div class="big">'+avg.toFixed(1).replace('.',',')+'</div><div class="rvm">'+stars(Math.round(avg))+' средняя оценка</div></div>':'')+'</div>';
+      h+=list.length?list.map(function(r){var dt=new Date(r.created_at);return '<div class="rvi"><div class="top"><div>'+(r.rating?stars(r.rating)+' ':'')+'<b>'+esc(r.name||'Аноним')+'</b></div><button class="del" data-id="'+r.id+'">Удалить</button></div><div class="rvm">'+dt.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'</div><div class="rvt">'+esc(r.body)+'</div></div>'}).join(''):'<p class="note">Отзывов пока нет. Как только кто-то напишет, он появится здесь.</p>';
+      h+='<p style="margin:14px 0 0"><button class="lo" id="lo">Выйти</button></p>';
+      $('rvbody').innerHTML=h;$('rvs').textContent='';
+      $('lo').addEventListener('click',function(){clrPw();loginForm()});
+    }).catch(function(e){$('rvs').textContent='';var m=(e&&(e.message||e.hint||''))+'';if(/password/i.test(m)){clrPw();loginForm('Неверный пароль')}else{$('rvbody').innerHTML='<p class="err">Не удалось загрузить отзывы: '+esc(m)+'</p>'}});
+  }
+  $('rvbody').addEventListener('click',function(e){var b=e.target.closest('.del');if(!b)return;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';return}
+    api('rpc/delete_review',{pass:getPw(),rid:+b.dataset.id}).then(loadRev).catch(function(){b.textContent='Ошибка'})});
+  function rvInit(){
+    if(!C.url||!C.key){$('rvbody').innerHTML='<p class="note">Отзывы ещё не подключены: нужно заполнить файл config.js.</p>';return}
+    if(getPw())return loadRev();
+    api('rpc/admin_ready').then(function(r){r?loginForm():setForm()}).catch(function(){$('rvbody').innerHTML='<p class="err">Не удалось связаться с базой отзывов.</p>'});
+  }
+  rvInit();
+  $('rf').addEventListener('click',function(){load();if(getPw())loadRev()});
   load();setInterval(load,60000);
 })();
 </script>
