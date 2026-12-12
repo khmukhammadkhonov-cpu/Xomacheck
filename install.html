@@ -98,6 +98,7 @@ ol li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:
   $('inst').addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;$('inst').hidden=true})});
   window.addEventListener('appinstalled',function(){$('android').hidden=true;$('done').hidden=false});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  try{if(!localStorage.getItem('rashody.me'))fetch('https://abacus.jasoncameron.dev/hit/xomacheck-khm/install-page').catch(function(){})}catch(e){}
 })();
 </script>
 </body>
