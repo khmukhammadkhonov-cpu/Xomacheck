@@ -422,3 +422,27 @@ html[data-theme=light]{background:#eef5f2}
 .rpgo{background:linear-gradient(110deg,#3dffb0,#00d4ff 55%,#b57bff)!important;color:#04121a!important;border:0!important;box-shadow:0 0 24px rgba(61,255,176,.35)}
 html.rpon,html.rpon body{overflow:hidden}
 @media print{html.rpon body>*:not(#rpv){display:none!important}html.rpon .rpv{position:static;overflow:visible;background:none}html.rpon .rpbar,html.rpon .rph{display:none!important}html.rpon .rpbody{padding:0;max-width:none}html.rpon .rpbody svg{border-radius:0;box-shadow:none;width:100%}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ===== v3.2: экран приветствия, напоминания ===== */
+.onb{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:radial-gradient(ellipse at 85% 0%,rgba(61,255,176,.22),transparent 55%),radial-gradient(ellipse at 0% 75%,rgba(181,123,255,.2),transparent 55%),#050b0a;color:#eafff6;padding:max(16px,env(safe-area-inset-top,0px)) 0 max(20px,env(safe-area-inset-bottom,0px));transition:opacity .28s}
+.onb.out{opacity:0}
+.obskip{align-self:flex-end;margin:0 16px;border:0;background:none;color:#9fb8b0;font:600 15px Inter,sans-serif;min-height:44px;padding:0 8px;cursor:pointer}
+.obtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.obtrack::-webkit-scrollbar{display:none}
+.obs{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;padding:0 28px;max-width:560px;margin:0 auto;box-sizing:border-box}
+.obs h2{font:800 clamp(30px,8vw,40px)/1.1 'Space Grotesk',Inter,sans-serif;margin:0 0 16px;background:linear-gradient(90deg,#fff,#8ffcd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.obs p{font-size:17px;line-height:1.55;color:#c9e2da;margin:0}
+.obart{margin:0 0 30px}
+.obart img{border-radius:30px;box-shadow:0 0 50px rgba(61,255,176,.35),0 0 0 1px rgba(61,255,176,.3)}
+.obl{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:12px}
+.obl li{display:flex;gap:14px;align-items:center;font-size:16px;line-height:1.4;padding:14px 16px;border:1px solid rgba(61,255,176,.18);border-radius:18px;background:rgba(255,255,255,.04)}
+.obl b{font-size:22px;flex:none}
+.obpol{margin-top:18px;color:#00d4ff;font-size:14px}
+.obnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px 0;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.obdots{display:flex;gap:8px}
+.obdots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);transition:width .25s,background .25s}
+.obdots i.on{width:26px;background:linear-gradient(90deg,#3dffb0,#00d4ff)}
+.obgo{border:0;border-radius:16px;min-height:52px;padding:0 28px;font:700 17px Inter,sans-serif;color:#04121a;background:linear-gradient(110deg,#3dffb0,#00d4ff);box-shadow:0 0 26px rgba(61,255,176,.4);cursor:pointer}
+.ntrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--gline);font-size:16px}
+.ntrow input[type=checkbox]{width:24px;height:24px;accent-color:var(--neon)}
+.ntrow input[type=time]{font:600 16px Inter,sans-serif;padding:8px 10px;border-radius:12px;border:1px solid var(--gline);background:rgba(255,255,255,.05);color:var(--ink)}

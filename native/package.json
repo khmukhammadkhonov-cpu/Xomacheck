@@ -1,0 +1,27 @@
+{
+  "name": "xomacheck-native",
+  "version": "3.2.0",
+  "private": true,
+  "description": "Xomacheck — iOS-обёртка (Capacitor) для App Store",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.js",
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#050b0a' --splashBackgroundColor '#050b0a' --splashBackgroundColorDark '#050b0a'",
+    "sync": "npm run copy-web && npx cap sync ios",
+    "widget": "node scripts/add-widget.js"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1",
+    "xcode": "^4.0.0"
+  }
+}

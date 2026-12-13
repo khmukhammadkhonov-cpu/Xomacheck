@@ -1,0 +1,65 @@
+# Сборка iOS-версии Xomacheck в облаке Codemagic (Mac не нужен).
+# Подробная инструкция: native/APPSTORE.md
+workflows:
+  ios-testflight:
+    name: Xomacheck iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Xomacheck ASC   # имя ключа App Store Connect API в настройках Codemagic
+    environment:
+      groups:
+        - xomacheck                       # группа переменных: ENABLE_WIDGET и др.
+      vars:
+        BUNDLE_ID: uz.xomacheck.app
+        APP_STORE_APPLE_ID: 0000000000    # ← заменить на Apple ID приложения из App Store Connect
+        XCODE_PROJECT: native/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+      node: 22
+      xcode: latest
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: 'ios-*'
+    scripts:
+      - name: Зависимости и веб-файлы
+        script: |
+          cd native
+          npm ci
+          npm run copy-web
+      - name: Виджет (если включён)
+        script: |
+          if [ "$ENABLE_WIDGET" = "true" ]; then
+            cd native && BUNDLE_ID=$BUNDLE_ID node scripts/add-widget.js
+          else
+            echo "Виджет выключен (ENABLE_WIDGET != true)"
+          fi
+      - name: Capacitor sync
+        script: |
+          cd native
+          npx cap sync ios
+      - name: Подпись
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          if [ "$ENABLE_WIDGET" = "true" ]; then
+            app-store-connect fetch-signing-files "$BUNDLE_ID.widget" --type IOS_APP_STORE --create
+          fi
+          keychain add-certificates
+          xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Номер сборки
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          VER=$(node -p "require('./native/package.json').version")
+          sed -i '' -E "s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $(($LATEST + 1));/g; s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $VER;/g" "$XCODE_PROJECT/project.pbxproj"
+          echo "Версия $VER, сборка $(($LATEST + 1))"
+      - name: Сборка .ipa
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

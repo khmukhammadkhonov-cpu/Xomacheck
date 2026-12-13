@@ -1,0 +1,23 @@
+{
+  "appId": "uz.xomacheck.app",
+  "appName": "Xomacheck",
+  "webDir": "www",
+  "backgroundColor": "#050b0a",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#050b0a",
+    "scheme": "Xomacheck",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#050b0a",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#3dffb0"
+    }
+  }
+}
