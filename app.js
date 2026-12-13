@@ -1113,7 +1113,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.4.0';
+const APPV='3.4.1';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
@@ -1678,6 +1678,32 @@ $('tbody').addEventListener('click',async e=>{const b=e.target.closest('#kdel');
     const chk=await kGet(k);if(chk&&hasData(chk.data||{}))throw 0;
     lsSet('rashody.skey',null);synced=0;lsSet('rashody.synced','0');kView='';kdC=null;renderCloud();closeT();buddy(kdt('ok'),'joy')}
   catch(x){b.disabled=false;const m=$('kdelm');if(m)m.textContent=kdt('err')}});
+
+/* ---------- 14. Настройки PIN и Face ID — только после ввода текущего PIN ---------- */
+const PV={ru:{h:'Чтобы изменить защиту, сначала введи текущий PIN-код.',enter:'Текущий PIN-код',chg:'🔁 Сменить PIN-код',changed:'PIN-код изменён ✓'},
+uz:{h:'Himoyani o‘zgartirish uchun avval joriy PIN-kodni kiriting.',enter:'Joriy PIN-kod',chg:'🔁 PIN-kodni almashtirish',changed:'PIN-kod almashtirildi ✓'},
+en:{h:'To change protection, enter your current PIN first.',enter:'Current PIN',chg:'🔁 Change PIN',changed:'PIN changed ✓'}};
+const pvt=k=>(PV[L]||PV.ru)[k];
+let pinOk=false,pinChg=false;
+new MutationObserver(()=>{if(!$('tscrim').classList.contains('on'))pinOk=false}).observe($('tscrim'),{attributes:true,attributeFilter:['class']});
+const _vOP=openPin;openPin=async function(){
+  if(pinGet()&&!pinOk){pinBuf='';pinFirst='';pinMode='verify';const w=pinWait();
+    openT(tx('pT'),'<p class="ih" style="margin-top:0">'+pvt('h')+'</p><div id="pinset">'+pinPad(pvt('enter'),w>0?xt('pinWait',w):'')+'</div>');return}
+  pinChg=false;const r=await _vOP();
+  const off=$('pinoff');if(pinGet()&&off&&!$('pinchg'))off.insertAdjacentHTML('beforebegin','<button type="button" class="btn ghost" id="pinchg" style="width:100%;margin-bottom:10px">'+pvt('chg')+'</button>');
+  return r};
+const _vPK=pinKey;pinKey=async function(k,where){
+  if(pinMode==='set2'&&pinChg&&pinBuf.length===3&&k!=='⌫'){const ok=pinBuf+k===pinFirst;await _vPK(k,where);if(ok){pinChg=false;$('buddy')&&buddy(pvt('changed'),'joy')}return}
+  if(pinMode!=='verify'||where==='lock')return _vPK(k,where);
+  const draw=s=>{const p=$('pinset');if(p)p.innerHTML=pinPad(pvt('enter'),s)};
+  const w=pinWait();if(w>0){pinBuf='';draw(xt('pinWait',w));return}
+  if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
+  if(pinBuf.length<4){draw('');return}
+  const p=pinBuf;pinBuf='';
+  if(await pinCheck(p)){pinFail(0);pinOk=true;pinMode='';openPin()}
+  else{const w2=pinFail(1);draw(w2>0?xt('pinWait',w2):tx('pWrong'));const d=$('pinset')&&$('pinset').querySelector('.pdots');if(d)d.classList.add('shake')}};
+$('tbody').addEventListener('click',e=>{if(!e.target.closest('#pinchg'))return;pinBuf='';pinFirst='';pinMode='set1';pinChg=true;
+  $('tbody').innerHTML='<p class="ih" style="margin-top:0">'+tx('pH')+'</p><div id="pinset">'+pinPad(tx('pNew'),'')+'</div>'});
 
 /* ---------- 9. Версия, обновления, ярлыки на иконке ---------- */
 $('rline').insertAdjacentHTML('afterend','<p class="sync" id="xver" data-nt style="margin-top:4px;opacity:.6">Xomacheck v'+APPV+' · <a href="privacy.html?lang='+L+'" style="color:inherit">'+({uz:'Maxfiylik siyosati',en:'Privacy policy'}[L]||'Политика конфиденциальности')+'</a></p>');
