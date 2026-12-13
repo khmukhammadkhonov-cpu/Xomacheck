@@ -838,7 +838,7 @@ function openCharts(){const S=aiStats(),cm=S.cm;if(!S.arr.length&&!incs.length)r
   const rows=[];for(let k=5;k>=0;k--){const mi=cm-k;rows.push({l:MON[((mi%12)+12)%12].slice(0,3),a:S.mSp(mi),b:S.mIn(mi)})}
   const cs=Object.entries(S.catCur).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({c:(CAT[c]||CAT.other).c,n:(CAT[c]||CAT.other).n,v}));
   const days=[];for(let d=1;d<=S.D;d++){const k=S.now.getFullYear()+'-'+pad2(S.now.getMonth()+1)+'-'+pad2(d);days.push({l:d%5===1?String(d):'',a:S.cur.filter(i=>i.date===k).reduce((x,i)=>x+i.amt,0)})}
-  openT(tx('chT'),'<p class="ch">'+tx('ch1')+'</p>'+svgBars(rows,['a','b'],['#ff6f8a','#3dffb0'],120)+'<div class="leg"><span><i style="background:#ff6f8a"></i>'+tx('sp')+'</span><span><i style="background:#3dffb0"></i>'+tx('in')+'</span></div>'+
+  openT(tx('chT'),'<p class="ch">'+tx('ch1')+'</p>'+svgBars(rows,['a','b'],['#ff6f8a',xInc()],120)+'<div class="leg"><span><i style="background:#ff6f8a"></i>'+tx('sp')+'</span><span><i style="background:'+xInc()+'"></i>'+tx('in')+'</span></div>'+
    (cs.length?'<p class="ch">'+tx('ch2')+'</p><div class="dwrap">'+svgDonut(cs)+'<ul class="cats">'+cs.slice(0,8).map(p=>'<li><i class="dot" style="background:'+p.c+'"></i><span class="n">'+esc(p.n)+'</span><span class="v">'+Math.round(p.v/S.spent*100)+'%</span></li>').join('')+'</ul></div>':'')+
    '<p class="ch">'+tx('ch3')+'</p>'+svgBars(days,['a'],['#4fd1ff'],90))}
 /* search */
@@ -1113,7 +1113,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.2.0';
+const APPV='3.3.0';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
@@ -1122,7 +1122,7 @@ ru:{t_an:'Анализ',t_theme:'Тема',
  resOk:'Восстановлено ✓ Трат: {0}, доходов: {1}',resBad:'Это не файл бэкапа Xomacheck',
  quick:'Быстро:',tagsL:'Теги:',
  phB:'📷 Фото чека',phT:'🧾 Чек',phDel:'Убрать фото',phElse:'Фото есть на другом устройстве',phErr:'Не удалось сохранить фото',
- thT:'🎨 Тема',thDark:'🌙 Тёмная',thLight:'☀️ Светлая',thAuto:'📱 Как в системе',thH:'«Как в системе» переключается вместе с iPhone.',
+ thT:'🎨 Тема',thDark:'🌙 Тёмная',thLight:'☀️ Светлая',thAuto:'📱 Как в системе',thPink:'💗 Розовая',thH:'«Как в системе» переключается вместе с iPhone.',
  anT:'📈 Анализ',
  fcT:'Прогноз до зарплаты',fcDays:'До зарплаты {0} дн. ({1}).',fcEnd:'До конца месяца {0} дн.',fcFree:'Свободно сейчас: <b>{0}</b>.',fcAvg:'Обычно ты тратишь ~{0} в день',fcRec:', впереди регулярные платежи на {0}',fcOk:'Если так и пойдёт, останется <b>{0}</b> 👍',fcBad:'Если так и пойдёт, не хватит <b>{0}</b> ⚠️',fcLim:'Чтобы дотянуть, трать не больше <b>{0}</b> в день.',fcNo:'Впиши доход за этот месяц — тогда посчитаю прогноз.',fcPast:'Прогноз считается только для текущего месяца.',
  cmT:'{1} → {0}',cmTot:'Всего',cmNone:'В этих месяцах трат нет.',cmNew:'новое',
@@ -1137,7 +1137,7 @@ uz:{t_an:'Tahlil',t_theme:'Mavzu',
  resOk:'Tiklandi ✓ Xarajatlar: {0}, daromadlar: {1}',resBad:'Bu Xomacheck zaxira fayli emas',
  quick:'Tez:',tagsL:'Teglar:',
  phB:'📷 Chek surati',phT:'🧾 Chek',phDel:"Suratni olib tashlash",phElse:'Surat boshqa qurilmada',phErr:"Suratni saqlab bo'lmadi",
- thT:'🎨 Mavzu',thDark:"🌙 Qorong'i",thLight:"☀️ Yorug'",thAuto:'📱 Tizim bo‘yicha',thH:'«Tizim bo‘yicha» iPhone bilan birga almashadi.',
+ thT:'🎨 Mavzu',thDark:"🌙 Qorong'i",thLight:"☀️ Yorug'",thAuto:'📱 Tizim bo‘yicha',thPink:'💗 Pushti',thH:'«Tizim bo‘yicha» iPhone bilan birga almashadi.',
  anT:'📈 Tahlil',
  fcT:'Maoshgacha prognoz',fcDays:'Maoshgacha {0} kun ({1}).',fcEnd:'Oy oxirigacha {0} kun.',fcFree:'Hozir bo‘sh: <b>{0}</b>.',fcAvg:'Odatda kuniga ~{0} sarflaysiz',fcRec:', oldinda doimiy to‘lovlar: {0}',fcOk:'Shunday davom etsa, <b>{0}</b> qoladi 👍',fcBad:'Shunday davom etsa, <b>{0}</b> yetmaydi ⚠️',fcLim:'Yetkazish uchun kuniga <b>{0}</b> dan ko‘p sarflamang.',fcNo:'Shu oy daromadini kiriting — keyin prognoz hisoblayman.',fcPast:'Prognoz faqat joriy oy uchun hisoblanadi.',
  cmT:'{1} → {0}',cmTot:'Jami',cmNone:'Bu oylarda xarajat yo‘q.',cmNew:'yangi',
@@ -1152,7 +1152,7 @@ en:{t_an:'Insights',t_theme:'Theme',
  resOk:'Restored ✓ Expenses: {0}, income: {1}',resBad:'This is not a Xomacheck backup file',
  quick:'Quick:',tagsL:'Tags:',
  phB:'📷 Receipt photo',phT:'🧾 Receipt',phDel:'Remove photo',phElse:'The photo is on another device',phErr:"Couldn't save the photo",
- thT:'🎨 Theme',thDark:'🌙 Dark',thLight:'☀️ Light',thAuto:'📱 Match system',thH:'“Match system” follows your iPhone setting.',
+ thT:'🎨 Theme',thDark:'🌙 Dark',thLight:'☀️ Light',thAuto:'📱 Match system',thPink:'💗 Pink',thH:'“Match system” follows your iPhone setting.',
  anT:'📈 Insights',
  fcT:'Forecast to payday',fcDays:'{0} days to payday ({1}).',fcEnd:'{0} days to the end of the month.',fcFree:'Free right now: <b>{0}</b>.',fcAvg:'You usually spend ~{0} a day',fcRec:', recurring payments ahead: {0}',fcOk:'At this pace you will have <b>{0}</b> left 👍',fcBad:'At this pace you will be short by <b>{0}</b> ⚠️',fcLim:'To make it, spend at most <b>{0}</b> a day.',fcNo:'Enter this month’s income and I will make a forecast.',fcPast:'The forecast works for the current month only.',
  cmT:'{1} → {0}',cmTot:'Total',cmNone:'No expenses in these months.',cmNew:'new',
@@ -1282,10 +1282,10 @@ const _xCT=cardTag;cardTag=function(i){return _xCT(i)+(i&&i.ph?' · 📎':'')};
 setTimeout(()=>{rcpKeys().then(ks=>{if(!items.some(i=>!i.demo))return;const ids=new Set(items.map(i=>i.id));for(const k of ks||[])if(!ids.has(k))rcpDel(k)}).catch(()=>{})},4000);
 
 /* ---------- 6. Тема ---------- */
-const xTheme=()=>{const t=lsG('rashody.theme')||'dark';return t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t==='light'?'light':'dark'};
-function xApplyTheme(){const t=xTheme();document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef5f2':'#050b0a'}
+const xTheme=()=>{const t=lsG('rashody.theme')||'dark';return t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t==='light'||t==='pink'?t:'dark'};
+function xApplyTheme(){const t=xTheme();document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef5f2':t==='pink'?'#12040e':'#050b0a'}
 xApplyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',xApplyTheme)}catch(e){}
-function openTheme(){const c=lsG('rashody.theme')||'dark';openT(xt('thT'),['dark','light','auto'].map(k=>'<button type="button" class="btn '+(k===c?'':'ghost')+'" data-th="'+k+'" style="width:100%;margin-top:10px">'+xt({dark:'thDark',light:'thLight',auto:'thAuto'}[k])+'</button>').join('')+'<p class="ih">'+xt('thH')+'</p>')}
+function openTheme(){const c=lsG('rashody.theme')||'dark';openT(xt('thT'),['dark','light','pink','auto'].map(k=>'<button type="button" class="btn '+(k===c?'':'ghost')+'" data-th="'+k+'" style="width:100%;margin-top:10px">'+xt({dark:'thDark',light:'thLight',pink:'thPink',auto:'thAuto'}[k])+'</button>').join('')+'<p class="ih">'+xt('thH')+'</p>')}
 $('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsS('rashody.theme',b.dataset.th);xApplyTheme();openTheme()});
 
 /* ---------- 7. Аналитика ---------- */
@@ -1434,11 +1434,11 @@ function svgMonth(y,m){const W=1080,arr=monItems(y,m),ins=monIncs(y,m),sp=arr.re
       if(k<top.length-1)b+='<line x1="100" y1="'+(yy+48)+'" x2="'+(W-100)+'" y2="'+(yy+48)+'" stroke="rgba(255,255,255,.07)"/>'});Y+=top.length*96+70;
     // vs previous month
     const p=new Date(y,m-1,1),pa=monItems(p.getFullYear(),p.getMonth()),ps=pa.reduce((a,i)=>a+i.amt,0);
-    if(ps>0){b+=secT(Y+20,rpt('vs'));Y+=60;const d=Math.round((sp/ps-1)*100),up=d>0,col=d===0?'#9fb8b0':up?'#ff6b6b':'#3dffb0';
+    if(ps>0){b+=secT(Y+20,rpt('vs'));Y+=60;const d=Math.round((sp/ps-1)*100),up=d>0,col=d===0?'#9fb8b0':up?'#ff6b6b':'#3dffb1';
       const A=sumBy(arr,i=>i.cat),B=sumBy(pa,i=>i.cat),ks=Object.keys(A).concat(Object.keys(B)).filter((k,ix,s)=>s.indexOf(k)===ix).sort((a,c)=>Math.abs((A[c]||0)-(B[c]||0))-Math.abs((A[a]||0)-(B[a]||0))).slice(0,4);
       b+=card(60,Y,W-120,190+ks.length*62,col)+T(100,Y+100,(d>0?'+':'')+d+'%',{fs:80,w:800,f:col,flt:'gl'})+T(400,Y+72,R(Math.abs(sp-ps))+' '+(d===0?rpt('same'):up?rpt('more'):rpt('less')),{fs:30,w:600})+T(400,Y+110,MON[p.getMonth()]+' '+R(ps)+'  →  '+MON[m]+' '+R(sp),{fs:22,f:'#9fb8b0'});
       const mxd=Math.max(1,...ks.map(k=>Math.abs((A[k]||0)-(B[k]||0))));ks.forEach((k,ix)=>{const yy=Y+180+ix*62,dv=(A[k]||0)-(B[k]||0),w=Math.max(4,Math.abs(dv)/mxd*300);
-        b+=T(100,yy,cut((CAT[k]||CAT.other).n,14),{fs:24,w:600})+'<rect x="420" y="'+(yy-20)+'" width="'+w.toFixed(1)+'" height="22" rx="11" fill="'+(dv>0?'#ff6b6b':'#3dffb0')+'" opacity=".85"/>'+T(W-100,yy,(dv>0?'+':dv<0?'−':'')+R(Math.abs(dv)),{fs:22,a:'end',f:dv>0?'#ff9b9b':'#8ffcd6'})});Y+=230+ks.length*62}}
+        b+=T(100,yy,cut((CAT[k]||CAT.other).n,14),{fs:24,w:600})+'<rect x="420" y="'+(yy-20)+'" width="'+w.toFixed(1)+'" height="22" rx="11" fill="'+(dv>0?'#ff6b6b':'#3dffb1')+'" opacity=".85"/>'+T(W-100,yy,(dv>0?'+':dv<0?'−':'')+R(Math.abs(dv)),{fs:22,a:'end',f:dv>0?'#ff9b9b':'#8ffcd7'})});Y+=230+ks.length*62}}
   b+=T(W/2,Y+50,genLine(),{fs:22,a:'middle',f:'#5f7a72',m:1});Y+=100;
   return {svg:svgFrame(W,Y,b),w:W,h:Y}}
 
@@ -1639,6 +1639,31 @@ function widgetPush(){if(!NATIVE||!PLG.WidgetBridge)return;const ms=monthSum();
   const d={left:R(ms.left),perDay:R(ms.perDay),spent:R(ms.spent),month:MON[ms.m],pct:ms.inc>0?Math.max(0,(ms.spent+ms.planned)/ms.inc):0,ok:ms.left>=0,lLeft:ob('wLeft'),lPerDay:ob('wDay'),lSpent:ob('wSpent'),empty:ob('wEmpty')},j=JSON.stringify(d);
   if(j===wLast)return;wLast=j;PLG.WidgetBridge.set({json:j}).catch(()=>{})}
 if(NATIVE){const _nR=render;render=function(){_nR();clearTimeout(wT);wT=setTimeout(()=>{widgetPush();ntfBudget()},700);clearTimeout(nT);nT=setTimeout(ntfSchedule,3000)}}
+
+/* ---------- 12. Розовая тема «Pink Neon»: сердечки, вспышка, отчёты ---------- */
+const isPink=()=>document.documentElement.dataset.theme==='pink';
+function xInc(){return isPink()?'#c77dff':'#3dffb0'}
+const HEART='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 1 5.6 3 1.6-2 3.4-3.2 5.6-3 3.8.4 5.5 4.5 4 7.8C19.5 16.4 12 21 12 21z';
+/* парящие сердечки на фоне */
+{const h=document.createElement('div');h.className='hearts';h.setAttribute('aria-hidden','true');let s='';
+  for(let k=0;k<14;k++){const sz=10+Math.round(Math.random()*22),fill=k%3===0;
+    s+='<i class="'+(fill?'f':'')+'" style="--x:'+Math.round(Math.random()*96)+'%;--y:'+Math.round(Math.random()*90)+'%;--s:'+sz+'px;--d:'+(14+Math.random()*16).toFixed(1)+'s;--dl:-'+(Math.random()*30).toFixed(1)+'s;--o:'+(.25+Math.random()*.45).toFixed(2)+'"></i>'}
+  h.innerHTML=s;document.body.prepend(h)}
+/* вспышка сердечек, когда добавлена трата */
+function heartBurst(x,y){if(!isPink()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=document.createElement('div');w.className='hburst';w.style.left=x+'px';w.style.top=y+'px';
+  for(let k=0;k<12;k++){const a=Math.PI*2*k/12+Math.random()*.4,d=70+Math.random()*80,i=document.createElement('i');i.style.setProperty('--tx',(Math.cos(a)*d).toFixed(0)+'px');i.style.setProperty('--ty',(Math.sin(a)*d-40).toFixed(0)+'px');i.style.setProperty('--s',(12+Math.random()*14).toFixed(0)+'px');i.style.animationDelay=(Math.random()*.08).toFixed(2)+'s';w.appendChild(i)}
+  document.body.appendChild(w);setTimeout(()=>w.remove(),1300)}
+$('form').addEventListener('submit',()=>{const n=items.length,ed=editing;setTimeout(()=>{if(!$('scrim').classList.contains('on')&&!ed&&items.length>=n){const t=$('total')||document.body,r=t.getBoundingClientRect();heartBurst(r.left+Math.min(r.width,260)/2,r.top+r.height/2)}},30)});
+/* отчёты в розовой гамме */
+const PINKCAT={food:'#ff7ac8',cafe:'#ffb86b',trans:'#8fd3ff',home:'#c77dff',shop:'#ff4f8b',health:'#5ff2d6',fun:'#ffe07a',phone:'#a9b4ff',debt:'#ff5e6c',other:'#b9a3b3'};
+const PINKSVG=[['#040a12','#14040f'],['#06140f','#1d0618'],['#0a0618','#100420'],['#3dffb0','#ff4fd8'],['#00d4ff','#ff8ad8'],['#b57bff','#c77dff'],['#8ffcd6','#ffb3ec'],['#eafff6','#fff0fa'],['#7fe3ff','#ffc2ee'],['#9fb8b0','#d6b1c8'],['#7d948d','#a8879b'],['#5f7a72','#8a6a7e'],['#5b3cff','#7a3cff'],
+  ['rgba(61,255,176,','rgba(255,79,216,'],['#3dffb1','#5ff2d6'],['#8ffcd7','#a8fff0'],['rgba(0,212,255,','rgba(255,138,216,']];
+function pinkify(r){let s=r.svg;for(const [a,b] of PINKSVG)s=s.split(a).join(b);
+  const hp=(x,y,sc,op,f)=>'<path d="'+HEART+'" transform="translate('+x+','+y+') scale('+sc+')" fill="'+(f?'#ff4fd8':'none')+'" stroke="#ff4fd8" stroke-width="'+(1.6/sc*2).toFixed(2)+'" opacity="'+op+'" filter="url(#gl)"/>';
+  let deco=hp(r.w-210,190,2.2,.55,0)+hp(r.w-120,250,1.3,.4,1)+hp(r.w-300,120,1,.35,0)+hp(40,r.h-140,1.6,.3,0)+hp(r.w-110,r.h-120,1.8,.3,1)+hp(r.w/2+330,r.h-70,1,.35,0);
+  s=s.replace('</svg>',deco+'</svg>');return {...r,svg:s}}
+{const sw=(f)=>function(...a){if(!isPink())return f(...a);const keep={...NEON};Object.assign(NEON,PINKCAT);try{return pinkify(f(...a))}finally{Object.assign(NEON,keep)}};
+  svgMonth=sw(svgMonth);svgYear=sw(svgYear)}
 
 /* ---------- 9. Версия, обновления, ярлыки на иконке ---------- */
 $('rline').insertAdjacentHTML('afterend','<p class="sync" id="xver" data-nt style="margin-top:4px;opacity:.6">Xomacheck v'+APPV+' · <a href="privacy.html?lang='+L+'" style="color:inherit">'+({uz:'Maxfiylik siyosati',en:'Privacy policy'}[L]||'Политика конфиденциальности')+'</a></p>');

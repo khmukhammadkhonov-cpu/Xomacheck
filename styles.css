@@ -446,3 +446,91 @@ html.rpon,html.rpon body{overflow:hidden}
 .ntrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--gline);font-size:16px}
 .ntrow input[type=checkbox]{width:24px;height:24px;accent-color:var(--neon)}
 .ntrow input[type=time]{font:600 16px Inter,sans-serif;padding:8px 10px;border-radius:12px;border:1px solid var(--gline);background:rgba(255,255,255,.05);color:var(--ink)}
+
+/* ===== Розовая тема «Pink Neon» (сгенерировано из неоновой) ===== */
+:root[data-theme=pink]{--neon:#ff4fd8;--neon2:#c77dff;--acc:#ff4fd8}
+html[data-theme=pink]{background:#12040e}
+:root[data-theme=pink] body::before{background:radial-gradient(40% 35% at 20% 15%,rgba(255,79,216,.22),transparent 70%),radial-gradient(35% 30% at 85% 25%,rgba(199,125,255,.18),transparent 70%),radial-gradient(45% 40% at 60% 90%,rgba(139,92,246,.22),transparent 70%)}
+:root[data-theme=pink] .top{background:linear-gradient(160deg,rgba(110,10,80,.50),rgba(40,8,48,.30));box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,79,216,.18)}
+:root[data-theme=pink] .total{background:linear-gradient(90deg,#fff 0%,#ffd6f3 45%,var(--neon) 100%);filter:drop-shadow(0 0 18px rgba(255,79,216,.25))}
+:root[data-theme=pink] .fill{box-shadow:0 0 12px rgba(255,79,216,.6)}
+:root[data-theme=pink] .dcard:hover{border-color:rgba(255,79,216,.4);box-shadow:0 0 24px rgba(255,79,216,.12)}
+:root[data-theme=pink] .fab{color:#2a0320;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 30px rgba(255,79,216,.45)}
+:root[data-theme=pink] .btn{color:#2a0320;box-shadow:0 8px 24px -8px rgba(255,79,216,.6)}
+:root[data-theme=pink] .sbtn:hover{background:rgba(255,79,216,.08)}
+:root[data-theme=pink] .scrim{background:rgba(12,2,9,.55)}
+:root[data-theme=pink] .sheet{background:linear-gradient(180deg,rgba(34,10,30,.94),rgba(20,6,16,.97));box-shadow:0 -20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,79,216,.18)}
+:root[data-theme=pink] .chip[aria-pressed=true]{background:rgba(255,79,216,.10);box-shadow:0 0 16px -4px rgba(255,79,216,.6)}
+:root[data-theme=pink] .fld input:focus,:root[data-theme=pink] .debt .dacts input:focus{box-shadow:0 0 0 3px rgba(255,79,216,.15)}
+:root[data-theme=pink] .debt .bar2 i{box-shadow:0 0 10px rgba(255,79,216,.5)}
+:root[data-theme=pink] .toast{background:rgba(32,10,28,.88)}
+:root[data-theme=pink] .ava{box-shadow:0 0 0 2px #12040e,0 0 0 3.5px var(--neon),0 0 16px rgba(255,79,216,.55)}
+:root[data-theme=pink] .buddy img{filter:drop-shadow(0 0 12px rgba(255,79,216,.35))}
+:root[data-theme=pink] .bub{background:rgba(32,10,28,.92);border:1px solid rgba(255,79,216,.45);color:#fff0fa;box-shadow:0 0 18px rgba(255,79,216,.25)}
+:root[data-theme=pink] .eye{color:#fff0f8;text-shadow:0 0 2px #ff5fa2,0 0 5px #ff5fa2,0 0 9px #ff4f9a,0 0 14px #ff4f9a}
+:root[data-theme=pink] .rainbox .d{color:#ffc6ec;text-shadow:0 0 6px #ff5fa2,0 0 14px #ff4f9a}
+:root[data-theme=pink] .storm{background:radial-gradient(ellipse at 50% 30%,rgba(36,12,44,.75),rgba(2,4,10,.85))}
+:root[data-theme=pink] .smsg{text-shadow:0 0 18px rgba(140,110,255,.6)}
+:root[data-theme=pink] .sw img{filter:saturate(.5) brightness(.8) drop-shadow(0 0 18px rgba(140,110,255,.45))}
+:root[data-theme=pink] .tear{box-shadow:0 0 6px #c77dff}
+:root[data-theme=pink] .fld textarea:focus{box-shadow:0 0 0 3px rgba(255,79,216,.15)}
+:root[data-theme=pink] .langpick{background:radial-gradient(ellipse at 50% 20%,rgba(110,10,80,.6),rgba(18,4,14,.97) 70%)}
+:root[data-theme=pink] .lp img{box-shadow:0 10px 40px rgba(255,79,216,.35)}
+:root[data-theme=pink] .lp button:hover{box-shadow:0 0 20px -4px rgba(255,79,216,.6)}
+:root[data-theme=pink] .fab.plus{background:linear-gradient(135deg,#ff4fd8,#ee44ae)!important;color:#2a0320;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 30px rgba(255,79,216,.5)}
+:root[data-theme=pink] .bigb.plus{background:linear-gradient(145deg,#ff4fd8,#e0389f);color:#2a0320;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 34px -10px rgba(255,79,216,.7)}
+:root[data-theme=pink] .aicard{background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(199,125,255,.12) 55%,rgba(255,79,216,.10))}
+:root[data-theme=pink] .aiic{background:linear-gradient(135deg,#8b5cf6,#c77dff)}
+:root[data-theme=pink] .um{background:linear-gradient(135deg,#ff4fd8,#c77dff);color:#2a0320}
+:root[data-theme=pink] .ain button{background:linear-gradient(135deg,#8b5cf6,#c77dff)}
+:root[data-theme=pink] .aicard img.aiic{box-shadow:0 0 0 2px #12040e,0 0 0 3.5px #8b5cf6,0 0 18px rgba(139,92,246,.7)}
+:root[data-theme=pink] .cchip[aria-pressed=true]{background:rgba(255,79,216,.10)}
+:root[data-theme=pink] .tsel option{color:#1e0a1a}
+:root[data-theme=pink] .lock{background:radial-gradient(ellipse at 50% 20%,rgba(110,10,80,.75),#12040e 70%),#12040e}
+:root[data-theme=pink] .lav{box-shadow:0 0 0 3px #12040e,0 0 0 5px var(--neon),0 0 30px rgba(255,79,216,.5)}
+:root[data-theme=pink] .pkeys button:active{background:rgba(255,79,216,.2)}
+:root[data-theme=pink] .ccard{border-color:rgba(255,79,216,.35);background:linear-gradient(135deg,rgba(255,79,216,.13),rgba(199,125,255,.09))}
+:root[data-theme=pink] .ccard.on .cic{background:linear-gradient(135deg,#ff4fd8,#c77dff)}
+:root[data-theme=pink] .keybox{background:rgba(255,79,216,.08)}
+:root[data-theme=pink] .biob{background:rgba(255,79,216,.08)}
+:root[data-theme=pink] .xc{background:rgba(255,79,216,calc(var(--a,0)*.85))}
+:root[data-theme=pink] .xupd{background:rgba(32,10,28,.94);color:#fff0fa}
+:root[data-theme=pink] .xupd button{color:#2a0320}
+:root[data-theme=pink] .rpv{background:#12040e}
+:root[data-theme=pink] .rpbar{background:rgba(20,4,16,.82);border-bottom:1px solid rgba(255,79,216,.18);color:#fff0fa}
+:root[data-theme=pink] .rpb{border:1px solid rgba(255,79,216,.3);background:rgba(255,79,216,.06);color:#fff0fa}
+:root[data-theme=pink] .rpb.rpa{border-color:#ff4fd8;color:#ff4fd8}
+:root[data-theme=pink] .rpbody svg{box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,79,216,.15)}
+:root[data-theme=pink] .rph{color:#c9a6bd}
+:root[data-theme=pink] .rpgo{background:linear-gradient(110deg,#ff4fd8,#c77dff 55%,#b57bff)!important;color:#2a0320!important;box-shadow:0 0 24px rgba(255,79,216,.35)}
+:root[data-theme=pink] .onb{background:radial-gradient(ellipse at 85% 0%,rgba(255,79,216,.22),transparent 55%),radial-gradient(ellipse at 0% 75%,rgba(181,123,255,.2),transparent 55%),#12040e;color:#fff0fa}
+:root[data-theme=pink] .obskip{color:#c9a6bd}
+:root[data-theme=pink] .obs h2{background:linear-gradient(90deg,#fff,#ffb3ec)}
+:root[data-theme=pink] .obs p{color:#ecc9df}
+:root[data-theme=pink] .obart img{box-shadow:0 0 50px rgba(255,79,216,.35),0 0 0 1px rgba(255,79,216,.3)}
+:root[data-theme=pink] .obl li{border:1px solid rgba(255,79,216,.18)}
+:root[data-theme=pink] .obpol{color:#c77dff}
+:root[data-theme=pink] .obdots i.on{background:linear-gradient(90deg,#ff4fd8,#c77dff)}
+:root[data-theme=pink] .obgo{color:#2a0320;background:linear-gradient(110deg,#ff4fd8,#c77dff);box-shadow:0 0 26px rgba(255,79,216,.4)}
+
+/* --- Pink Neon: сердечки --- */
+.hearts{display:none}
+:root[data-theme=pink] .hearts{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hearts i{position:absolute;left:var(--x);bottom:-50px;width:var(--s);height:var(--s);opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 1 5.6 3 1.6-2 3.4-3.2 5.6-3 3.8.4 5.5 4.5 4 7.8C19.5 16.4 12 21 12 21z' fill='none' stroke='%23ff4fd8' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,79,216,.9));animation:hfloat var(--d) linear var(--dl) infinite}
+.hearts i.f{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 1 5.6 3 1.6-2 3.4-3.2 5.6-3 3.8.4 5.5 4.5 4 7.8C19.5 16.4 12 21 12 21z' fill='%23c77dff' fill-opacity='.55'/%3E%3C/svg%3E")}
+@keyframes hfloat{0%{transform:translateY(0) rotate(-12deg);opacity:0}12%{opacity:var(--o)}88%{opacity:var(--o)}100%{transform:translateY(-118vh) rotate(14deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hearts i{animation:none;bottom:auto;top:var(--y);opacity:var(--o)}}
+.hburst{position:fixed;z-index:95;width:0;height:0;pointer-events:none}
+.hburst i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 1 5.6 3 1.6-2 3.4-3.2 5.6-3 3.8.4 5.5 4.5 4 7.8C19.5 16.4 12 21 12 21z' fill='%23ff4fd8'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 8px #ff4fd8);animation:hpop 1.15s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes hpop{0%{transform:translate(0,0) scale(.2);opacity:0}15%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0}}
+/* шкала-сердечки в полосе бюджета и розовые детали */
+:root[data-theme=pink] .fill{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 1 5.6 3 1.6-2 3.4-3.2 5.6-3 3.8.4 5.5 4.5 4 7.8C19.5 16.4 12 21 12 21z' fill='white' fill-opacity='.55'/%3E%3C/svg%3E") 4px 50%/10px 10px repeat-x,linear-gradient(90deg,#ff4fd8,#c77dff)}
+:root[data-theme=pink] body::after{background-image:linear-gradient(rgba(255,79,216,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,79,216,.05) 1px,transparent 1px)}
+:root[data-theme=pink] .total{background:linear-gradient(90deg,#fff 0%,#ffd6f3 40%,#ff4fd8 75%,#c77dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,79,216,.35))}
+:root[data-theme=pink] .lock{background:radial-gradient(ellipse at 50% 20%,rgba(255,79,216,.35),#12040e 70%),#12040e}
+:root[data-theme=pink] .rpv{background:#12040e}
+:root[data-theme=pink] .xc{background:rgba(255,79,216,calc(var(--a,0)*.85))}
+:root[data-theme=pink] .xd.dn{color:#ff8ad8}
+:root[data-theme=pink] .onb{background:radial-gradient(ellipse at 85% 0%,rgba(255,79,216,.25),transparent 55%),radial-gradient(ellipse at 0% 75%,rgba(199,125,255,.22),transparent 55%),#12040e}
+:root[data-theme=pink] .rpgo,:root[data-theme=pink] .obgo{background:linear-gradient(110deg,#ff4fd8,#c77dff 60%,#8b5cf6)!important;color:#2a0320!important;box-shadow:0 0 24px rgba(255,79,216,.45)}
+:root[data-theme=pink] .btn.ghost{color:var(--neon);box-shadow:none}:root[data-theme=pink] .btn.del{color:var(--coral);box-shadow:none}
