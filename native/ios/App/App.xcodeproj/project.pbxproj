@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		4BC1452853FE4E35BF97E39D /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151562206D804D06970942E0 /* MainViewController.swift */; };
 		6CFCE244D49C4DBA915AE80D /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC3A20C8C0F4B13AA7DA970 /* WidgetBridgePlugin.swift */; };
+		FC312380EF794A8FA4149CD9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2B486C7B2C43445684AA9796 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +35,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		151562206D804D06970942E0 /* MainViewController.swift */ = {isa = PBXFileReference; name = "MainViewController.swift"; path = "MainViewController.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; };
 		2BC3A20C8C0F4B13AA7DA970 /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; name = "WidgetBridgePlugin.swift"; path = "WidgetBridgePlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; };
+		2B486C7B2C43445684AA9796 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; name = "PrivacyInfo.xcprivacy"; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; lastKnownFileType = text.xml; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -79,6 +81,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				151562206D804D06970942E0 /* MainViewController.swift */,
 				2BC3A20C8C0F4B13AA7DA970 /* WidgetBridgePlugin.swift */,
+				2B486C7B2C43445684AA9796 /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -154,6 +157,7 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				FC312380EF794A8FA4149CD9 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

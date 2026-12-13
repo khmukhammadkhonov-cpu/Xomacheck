@@ -534,3 +534,4 @@ html[data-theme=pink]{background:#12040e}
 :root[data-theme=pink] .onb{background:radial-gradient(ellipse at 85% 0%,rgba(255,79,216,.25),transparent 55%),radial-gradient(ellipse at 0% 75%,rgba(199,125,255,.22),transparent 55%),#12040e}
 :root[data-theme=pink] .rpgo,:root[data-theme=pink] .obgo{background:linear-gradient(110deg,#ff4fd8,#c77dff 60%,#8b5cf6)!important;color:#2a0320!important;box-shadow:0 0 24px rgba(255,79,216,.45)}
 :root[data-theme=pink] .btn.ghost{color:var(--neon);box-shadow:none}:root[data-theme=pink] .btn.del{color:var(--coral);box-shadow:none}
+.rpbar{gap:5px}.rpb{white-space:nowrap;font-size:14px;padding:0 9px}#rpt{font-size:14px;flex:1;min-width:0}

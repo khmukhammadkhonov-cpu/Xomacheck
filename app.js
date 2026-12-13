@@ -426,7 +426,7 @@ rate_title:'<b>Сколько ты сохраняешь</b>',rate_line:'В эт�
 help:'<b>Что я умею</b><ul><li>Прогноз трат и остатка до конца месяца и на следующий месяц</li><li>Советы, где сэкономить</li><li>Лимит трат на день</li><li>Сравнение с прошлым месяцем и динамика по месяцам</li><li>Траты по категориям: «сколько на кафе?», «транспорт»</li><li>Сегодня, вчера, эта неделя, крупные траты</li><li>Накопления: «хочу накопить 5 млн»</li><li>Покупки: «хватит ли на телефон за 3 млн?»</li><li>Долги, подушка безопасности, вложения, процент сбережений</li></ul>',
 thanks:'Всегда пожалуйста 🙌 Если что — я тут.',
 unk:'Не совсем понял вопрос 🤔 Попробуй так: «прогноз», «как сэкономить», «сколько на кафе», «сравни с прошлым месяцем», «хочу накопить 5 млн», «хватит ли на телефон за 3 млн». Или нажми «Что ты умеешь».',
-ph:'Спроси про свои деньги…',title:'✨ ИИ-помощник',card:'ИИ-помощник',cardsub:'Xoma подскажет, как сэкономить, и спрогнозирует траты',send:'Отправить',you:'Вы',
+ph:'Спроси про свои деньги…',title:'✨ Xoma-помощник',card:'Xoma-помощник',cardsub:'Xoma подскажет, как сэкономить, и спрогнозирует траты',send:'Отправить',you:'Вы',
 mo:'мес.'
 },uz:{
 hello:"Salom! Bu Xoma 👋 Bu ilovani men yaratdim va pullaringizni o'zim ko'rib chiqaman: qayerga ketyapti, qancha qoladi va qanday ko'proq jamg'arish mumkin. Xarajat, daromad, jamg'arma va qarzlar haqida xohlagan savolni bering — yoki pastdagi tugmalarni bosing.",
@@ -466,7 +466,7 @@ rate_title:"<b>Qancha jamg'aryapsiz</b>",rate_line:"Bu oy kutilmoqda: daromad {0
 help:"<b>Men nima qila olaman</b><ul><li>Oy oxirigacha va keyingi oy uchun xarajat va qoldiq prognozi</li><li>Qayerda tejash bo'yicha maslahatlar</li><li>Kunlik xarajat limiti</li><li>O'tgan oy bilan solishtirish va oylar bo'yicha o'zgarish</li><li>Kategoriyalar: «kafega qancha?», «transport»</li><li>Bugun, kecha, shu hafta, katta xarajatlar</li><li>Jamg'arma: «5 mln jamg'armoqchiman»</li><li>Xaridlar: «3 mln lik telefonga yetadimi?»</li><li>Qarzlar, zaxira, investitsiya, jamg'arish foizi</li></ul>",
 thanks:"Arzimaydi 🙌 Kerak bo'lsa — shu yerdaman.",
 unk:"Savolni to'liq tushunmadim 🤔 Masalan shunday so'rang: «prognoz», «qanday tejash», «kafega qancha», «o'tgan oy bilan solishtir», «5 mln jamg'armoqchiman», «3 mln lik telefonga yetadimi». Yoki «Nima qila olasan» ni bosing.",
-ph:"Pulingiz haqida so'rang…",title:'✨ AI-yordamchi',card:'AI-yordamchi',cardsub:"Xoma tejashni o'rgatadi va xarajatlarni bashorat qiladi",send:'Yuborish',you:'Siz',
+ph:"Pulingiz haqida so'rang…",title:'✨ Xoma-yordamchi',card:'Xoma-yordamchi',cardsub:"Xoma tejashni o'rgatadi va xarajatlarni bashorat qiladi",send:'Yuborish',you:'Siz',
 mo:'oy'
 },en:{
 hello:"Hi! It's Xoma 👋 I built this app, and I'll look at your money myself: where it leaks, how much will be left, and how to save more. Ask me anything about spending, income, savings and debts — or tap the buttons below.",
@@ -506,7 +506,7 @@ rate_title:'<b>How much you save</b>',rate_line:'Expected this month: income {0}
 help:"<b>What I can do</b><ul><li>Forecast spending and what's left to month end and for next month</li><li>Tips on where to save</li><li>Daily spending limit</li><li>Comparison with last month and month-by-month trends</li><li>Categories: 'how much on cafes?', 'transport'</li><li>Today, yesterday, this week, big expenses</li><li>Savings goals: 'I want to save 5 mln'</li><li>Purchases: 'can I afford a phone for 3 mln?'</li><li>Debts, safety net, investing, savings rate</li></ul>",
 thanks:"You're welcome 🙌 I'm here if you need me.",
 unk:"I didn't quite get that 🤔 Try: 'forecast', 'how to save', 'how much on cafes', 'compare with last month', 'I want to save 5 mln', 'can I afford a phone for 3 mln'. Or tap 'What can you do'.",
-ph:'Ask about your money…',title:'✨ AI assistant',card:'AI assistant',cardsub:'Xoma shows where to save and forecasts your spending',send:'Send',you:'You',
+ph:'Ask about your money…',title:'✨ Xoma assistant',card:'Xoma assistant',cardsub:'Xoma shows where to save and forecasts your spending',send:'Send',you:'You',
 mo:'mo.'
 }};
 const AX=AT[L]||AT.ru;
@@ -1113,7 +1113,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.3.0';
+const APPV='3.4.0';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
@@ -1470,7 +1470,7 @@ function svgYear(y){const W=1080,arr=items.filter(i=>!i.demo&&i.date.startsWith(
 
 /* окно просмотра отчёта */
 let rpS={k:'m',y:0,m:0,cur:null};
-document.body.insertAdjacentHTML('beforeend','<div class="rpv" id="rpv" hidden data-nt><div class="rpbar"><button type="button" class="rpb" id="rpx" aria-label="×">✕</button><button type="button" class="rpb" id="rpp" aria-label="‹">‹</button><span id="rpt"></span><button type="button" class="rpb" id="rpn" aria-label="›">›</button><span style="flex:1"></span><button type="button" class="rpb rpa" id="rpimg"></button><button type="button" class="rpb rpa" id="rppdf"></button></div><div class="rpbody" id="rpbody"></div><p class="rph" id="rph"></p></div>');
+document.body.insertAdjacentHTML('beforeend','<div class="rpv" id="rpv" hidden data-nt><div class="rpbar"><button type="button" class="rpb" id="rpx" aria-label="×">✕</button><button type="button" class="rpb" id="rpp" aria-label="‹">‹</button><span id="rpt"></span><button type="button" class="rpb" id="rpn" aria-label="›">›</button><button type="button" class="rpb rpa" id="rpimg"></button><button type="button" class="rpb rpa" id="rppdf"></button></div><div class="rpbody" id="rpbody"></div><p class="rph" id="rph"></p></div>');
 function rpDraw(){const r=rpS.k==='m'?svgMonth(rpS.y,rpS.m):svgYear(rpS.y);rpS.cur=r;$('rpbody').innerHTML=r.svg;$('rpt').textContent=rpS.k==='m'?MON[rpS.m]+' '+rpS.y:String(rpS.y);
   $('rpimg').textContent=rpt('png');$('rppdf').textContent=rpt('pdf');$('rph').textContent='';$('rpv').scrollTop=0}
 function openReport(k){closeT();const v=view||new Date();rpS={k,y:v.getFullYear(),m:v.getMonth(),cur:null};$('rpv').hidden=false;document.documentElement.classList.add('rpon');rpDraw()}
@@ -1664,6 +1664,20 @@ function pinkify(r){let s=r.svg;for(const [a,b] of PINKSVG)s=s.split(a).join(b);
   s=s.replace('</svg>',deco+'</svg>');return {...r,svg:s}}
 {const sw=(f)=>function(...a){if(!isPink())return f(...a);const keep={...NEON};Object.assign(NEON,PINKCAT);try{return pinkify(f(...a))}finally{Object.assign(NEON,keep)}};
   svgMonth=sw(svgMonth);svgYear=sw(svgYear)}
+
+/* ---------- 13. Удаление данных из облака ---------- */
+const KD={ru:{b:'🗑 Удалить мои данные из облака',sure:'Точно удалить? Нажми ещё раз',ok:'Данные удалены из облака ✓ На этом телефоне всё осталось. Если облако включено на другом телефоне — отключи его там, иначе он загрузит свои данные снова.',err:'Не получилось удалить. Проверь интернет или напиши на Khmukhammadkhonov@gmail.com'},
+uz:{b:"🗑 Ma'lumotlarimni bulutdan o'chirish",sure:"Rostdan o'chirilsinmi? Yana bosing",ok:"Ma'lumotlar bulutdan o'chirildi ✓ Bu telefonda hammasi qoldi. Agar bulut boshqa telefonda yoqilgan bo'lsa, u yerda ham o'chiring, aks holda u ma'lumotlarni qayta yuklaydi.",err:"O'chirib bo'lmadi. Internetni tekshiring yoki Khmukhammadkhonov@gmail.com ga yozing"},
+en:{b:'🗑 Delete my data from the cloud',sure:'Sure? Tap again',ok:'Your data was deleted from the cloud ✓ Everything stays on this phone. If the cloud is on for another phone, turn it off there, or it will upload its data again.',err:"Couldn't delete. Check the internet or email Khmukhammadkhonov@gmail.com"}};
+const kdt=k=>(KD[L]||KD.ru)[k];
+const _kCH=cloudHTML;cloudHTML=function(){const h=_kCH();return skey()?h+'<button type="button" class="btn del" id="kdel" style="width:100%;margin-top:10px">'+kdt('b')+'</button><p class="ih" id="kdelm"></p>':h};
+$('tbody').addEventListener('click',async e=>{const b=e.target.closest('#kdel');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=kdt('sure');return}
+  const k=skey();if(!k)return;b.disabled=true;
+  try{const row=await kGet(k),{kh,ak}=await kd(k),m0=row?row.mod:0;
+    const r=await rpc('sync_put',{p_kh:kh,p_data:await encB(ak,{}),p_mod:m0});if(!r.ok)throw 0;
+    const chk=await kGet(k);if(chk&&hasData(chk.data||{}))throw 0;
+    lsSet('rashody.skey',null);synced=0;lsSet('rashody.synced','0');kView='';kdC=null;renderCloud();closeT();buddy(kdt('ok'),'joy')}
+  catch(x){b.disabled=false;const m=$('kdelm');if(m)m.textContent=kdt('err')}});
 
 /* ---------- 9. Версия, обновления, ярлыки на иконке ---------- */
 $('rline').insertAdjacentHTML('afterend','<p class="sync" id="xver" data-nt style="margin-top:4px;opacity:.6">Xomacheck v'+APPV+' · <a href="privacy.html?lang='+L+'" style="color:inherit">'+({uz:'Maxfiylik siyosati',en:'Privacy policy'}[L]||'Политика конфиденциальности')+'</a></p>');

@@ -8,4 +8,5 @@ const have=n=>Object.values(proj.pbxFileReferenceSection()).some(f=>f&&f.path&&f
 for(const f of ['MainViewController.swift','WidgetBridgePlugin.swift']){
   if(have(f)){console.log('уже есть:',f);continue}
   proj.addSourceFile(f,{target:appKey},grp);console.log('добавлен:',f)}
-fs.writeFileSync(P,proj.writeSync().replace(/ explicitFileType = undefined;/g,"").replace(/ includeInIndex = 0;/g,""));
+if(!have('PrivacyInfo.xcprivacy')){proj.addResourceFile('PrivacyInfo.xcprivacy',{target:appKey},grp);console.log('добавлен: PrivacyInfo.xcprivacy')}
+fs.writeFileSync(P,proj.writeSync().replace(/ (explicitFileType|fileEncoding|lastKnownFileType) = undefined;/g,"").replace(/ includeInIndex = 0;/g,"").replace(/(\.xcprivacy"; sourceTree = "<group>";) lastKnownFileType = unknown;/g,"$1 lastKnownFileType = text.xml;"));

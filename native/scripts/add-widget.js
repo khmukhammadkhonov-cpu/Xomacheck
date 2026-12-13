@@ -20,7 +20,12 @@ const bf=bfOf(refOf('XomacheckWidget.swift'));
 for(const n of ['Info.plist','XomacheckWidget.entitlements']){const k=bfOf(refOf(n));if(k){delete bfs[k];delete bfs[k+'_comment']}}
 const src=proj.addBuildPhase([],'PBXSourcesBuildPhase','Sources',t.uuid);src.buildPhase.files.push({value:bf,comment:'XomacheckWidget.swift in Sources'});
 proj.addBuildPhase([],'PBXFrameworksBuildPhase','Frameworks',t.uuid);
-proj.addBuildPhase([],'PBXResourcesBuildPhase','Resources',t.uuid);
+const res=proj.addBuildPhase([],'PBXResourcesBuildPhase','Resources',t.uuid);
+{const fr=proj.generateUuid(),k=proj.generateUuid(),refs=proj.pbxFileReferenceSection();
+  refs[fr]={isa:'PBXFileReference',lastKnownFileType:'text.xml',path:'PrivacyInfo.xcprivacy',sourceTree:'"<group>"'};refs[fr+'_comment']='PrivacyInfo.xcprivacy';
+  g.pbxGroup.children.push({value:fr,comment:'PrivacyInfo.xcprivacy'});
+  bfs[k]={isa:'PBXBuildFile',fileRef:fr,fileRef_comment:'PrivacyInfo.xcprivacy'};bfs[k+'_comment']='PrivacyInfo.xcprivacy in Resources';
+  res.buildPhase.files.push({value:k,comment:'PrivacyInfo.xcprivacy in Resources'})}
 // 4. настройки сборки виджета
 const appCfgs=proj.pbxNativeTargetSection()[proj.findTargetKey('App')].buildConfigurationList;
 const appBS=n=>{const l=proj.pbxXCConfigurationList()[appCfgs].buildConfigurations.map(c=>proj.pbxXCBuildConfigurationSection()[c.value]);return (l.find(c=>c.name===n)||l[0]).buildSettings};
