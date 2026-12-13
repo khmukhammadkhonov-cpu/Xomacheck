@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xomacheck — Политика конфиденциальности</title>
+<meta name="theme-color" content="#050b0a">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#050b0a;--ink:#eafff6;--mute:#9fb8b0;--neon:#3dffb0;--neon2:#00d4ff;--vio:#b57bff;--line:rgba(61,255,176,.16)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,'SF Pro Text','Segoe UI',Roboto,sans-serif;background:radial-gradient(ellipse at 85% -10%,rgba(61,255,176,.18),transparent 55%),radial-gradient(ellipse at -10% 60%,rgba(181,123,255,.14),transparent 55%),var(--bg);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 60px}
+.tag{font:600 12px/1 'SF Mono',Menlo,monospace;letter-spacing:.3em;color:var(--neon);text-transform:uppercase}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:14px 0 6px;background:linear-gradient(90deg,#fff,#8ffcd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.upd{color:var(--mute);font-size:14px;margin:0 0 22px}
+.langs{display:flex;gap:8px;margin:0 0 26px}
+.langs button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:12px;min-height:40px;padding:0 16px;font:600 14px inherit;cursor:pointer}
+.langs button[aria-pressed=true]{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px rgba(61,255,176,.25)}
+h2{font-size:19px;margin:30px 0 8px;display:flex;gap:10px;align-items:center}
+h2::before{content:"";width:6px;height:20px;border-radius:3px;background:linear-gradient(var(--neon),var(--neon2))}
+p,li{color:#d4ece4}
+ul{padding-left:20px}
+li{margin:6px 0}
+b{color:var(--ink)}
+.box{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:18px;padding:14px 18px;margin:16px 0}
+a{color:var(--neon2)}
+footer{margin-top:40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+[data-l]{display:none}
+html[lang=ru] [data-l=ru],html[lang=uz] [data-l=uz],html[lang=en] [data-l=en]{display:block}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">Xomacheck // Privacy</div>
+<div class="langs" style="margin-top:18px"><button type="button" data-set="uz">O‘zbekcha</button><button type="button" data-set="ru">Русский</button><button type="button" data-set="en">English</button></div>
+
+<section data-l="ru">
+<h1>Политика конфиденциальности</h1>
+<p class="upd">Действует с 13 декабря 2026 года · приложение Xomacheck («Расходы»)</p>
+<div class="box"><b>Коротко:</b> ваши траты и доходы хранятся на вашем телефоне. Мы не продаём данные, не показываем рекламу и не храним ваши финансы на сервере в открытом виде. В облако данные попадают только если вы сами включите синхронизацию, и тогда они зашифрованы ещё на телефоне.</div>
+
+<h2>Какие данные хранит приложение</h2>
+<ul>
+<li><b>Траты, доходы, долги, цели, бюджеты, карты, регулярные платежи</b> — то, что вы вводите сами. Для карт хранится только название и, по желанию, последние цифры; полный номер карты приложение не запрашивает.</li>
+<li><b>Фото чеков</b> — хранятся только на вашем устройстве и никуда не отправляются.</li>
+<li><b>Настройки</b>: язык, валюта, тема, PIN-код (в виде стойкого хэша, не в открытом виде).</li>
+</ul>
+<p>Всё это хранится в памяти браузера на вашем телефоне (localStorage и IndexedDB) и не покидает устройство, пока вы не включите облако.</p>
+
+<h2>Облако (по желанию)</h2>
+<p>Если вы включите синхронизацию, данные шифруются на телефоне алгоритмом AES-GCM ключом, который получается из вашего ключа синхронизации. На сервер (Supabase) уходит только зашифрованный блок и хэш, по которому его можно найти. Сам ключ синхронизации на сервер не отправляется, поэтому прочитать ваши данные без него нельзя — ни нам, ни хостингу.</p>
+<p>Если вы входите по электронной почте, адрес обрабатывается сервисом Supabase для входа, а письма со ссылкой для входа отправляет сервис Brevo.</p>
+
+<h2>Face ID и PIN-код</h2>
+<p>Вход по Face ID или отпечатку работает через встроенную защиту iPhone/Android. Ваши биометрические данные приложению недоступны и никуда не передаются. PIN-код хранится на устройстве в виде хэша (PBKDF2 со случайной солью).</p>
+
+<h2>Что уходит в интернет</h2>
+<ul>
+<li><b>Курсы валют</b> загружаются с open.er-api.com. Сервис видит только сам запрос и ваш IP-адрес, без ваших трат.</li>
+<li><b>Шрифты</b> загружаются с Google Fonts (fonts.googleapis.com).</li>
+<li><b>Анонимная статистика</b>: счётчик abacus.jasoncameron.dev считает только количество открытий, установок и пользователей за день. Никаких трат, имён или идентификаторов туда не отправляется.</li>
+<li><b>SMS от банка</b> (если вы сами настроите команду iPhone): текст SMS отправляется в ваш личный ящик на сервере Supabase с вашим токеном, приложение забирает его, чтобы создать трату.</li>
+<li><b>Отзывы</b>: если вы оставите отзыв, на сервер уйдут оценка, текст и имя (если вы его укажете).</li>
+</ul>
+
+<h2>Чего мы не делаем</h2>
+<ul>
+<li>не продаём и не передаём ваши данные третьим лицам для рекламы;</li>
+<li>не показываем рекламу и не используем рекламные трекеры;</li>
+<li>не получаем доступ к вашему банку, картам и счетам.</li>
+</ul>
+
+<h2>Как удалить данные</h2>
+<ul>
+<li>Траты и доходы — кнопкой «Обнулить траты и доходы» внизу главного экрана.</li>
+<li>Все данные на телефоне — удалите приложение с экрана «Домой» и очистите данные сайта в настройках Safari.</li>
+<li>Данные в облаке — напишите нам через «Оставить отзыв» в приложении или на GitHub, и мы удалим их.</li>
+</ul>
+
+<h2>Дети</h2>
+<p>Приложение не предназначено специально для детей младше 13 лет и сознательно не собирает их данные.</p>
+
+<h2>Изменения и контакты</h2>
+<p>Если политика изменится, новая версия появится на этой странице с новой датой. Вопросы — через «Оставить отзыв» в приложении или на странице разработчика: <a href="https://github.com/khmukhammadkhonov-cpu/Xomacheck">github.com/khmukhammadkhonov-cpu/Xomacheck</a>.</p>
+</section>
+
+<section data-l="uz">
+<h1>Maxfiylik siyosati</h1>
+<p class="upd">2026-yil 13-dekabrdan amal qiladi · Xomacheck («Xarajatlar») ilovasi</p>
+<div class="box"><b>Qisqacha:</b> xarajat va daromadlaringiz telefoningizda saqlanadi. Biz ma’lumotlarni sotmaymiz, reklama ko‘rsatmaymiz va moliyaviy ma’lumotlaringizni serverda ochiq holda saqlamaymiz. Bulutga ma’lumot faqat siz sinxronizatsiyani yoqsangiz tushadi va u telefonning o‘zida shifrlanadi.</div>
+<h2>Ilova qanday ma’lumotlarni saqlaydi</h2>
+<ul>
+<li><b>Xarajatlar, daromadlar, qarzlar, maqsadlar, byudjetlar, kartalar, doimiy to‘lovlar</b> — o‘zingiz kiritgan ma’lumotlar. Karta uchun faqat nomi va xohishga ko‘ra oxirgi raqamlari saqlanadi; to‘liq karta raqami so‘ralmaydi.</li>
+<li><b>Chek suratlari</b> — faqat qurilmangizda saqlanadi va hech qayerga yuborilmaydi.</li>
+<li><b>Sozlamalar</b>: til, valyuta, mavzu, PIN-kod (ochiq holda emas, mustahkam xesh ko‘rinishida).</li>
+</ul>
+<p>Bularning barchasi telefoningizdagi brauzer xotirasida (localStorage va IndexedDB) saqlanadi va bulutni yoqmaguningizcha qurilmadan chiqmaydi.</p>
+<h2>Bulut (ixtiyoriy)</h2>
+<p>Sinxronizatsiyani yoqsangiz, ma’lumotlar telefonda sinxronizatsiya kalitingizdan olingan kalit bilan AES-GCM algoritmida shifrlanadi. Serverga (Supabase) faqat shifrlangan blok va uni topish uchun xesh yuboriladi. Kalitning o‘zi serverga yuborilmaydi, shuning uchun uni bilmasdan ma’lumotlaringizni o‘qib bo‘lmaydi — na biz, na xosting.</p>
+<p>Elektron pochta orqali kirsangiz, manzilingiz kirish uchun Supabase tomonidan qayta ishlanadi, kirish havolasi bilan xatlarni Brevo xizmati yuboradi.</p>
+<h2>Face ID va PIN-kod</h2>
+<p>Face ID yoki barmoq izi bilan kirish iPhone/Android’ning o‘rnatilgan himoyasi orqali ishlaydi. Biometrik ma’lumotlaringiz ilovaga ko‘rinmaydi va hech qayerga yuborilmaydi. PIN-kod qurilmada xesh ko‘rinishida (tasodifiy tuzli PBKDF2) saqlanadi.</p>
+<h2>Internetga nima yuboriladi</h2>
+<ul>
+<li><b>Valyuta kurslari</b> open.er-api.com’dan yuklanadi. Xizmat faqat so‘rov va IP-manzilingizni ko‘radi, xarajatlaringizni emas.</li>
+<li><b>Shriftlar</b> Google Fonts’dan (fonts.googleapis.com) yuklanadi.</li>
+<li><b>Anonim statistika</b>: abacus.jasoncameron.dev hisoblagichi faqat ochilishlar, o‘rnatishlar va kunlik foydalanuvchilar sonini hisoblaydi. Xarajat, ism yoki identifikator yuborilmaydi.</li>
+<li><b>Bank SMS’lari</b> (agar iPhone buyrug‘ini o‘zingiz sozlasangiz): SMS matni tokeningiz bilan Supabase’dagi shaxsiy qutingizga yuboriladi, ilova undan xarajat yaratadi.</li>
+<li><b>Fikrlar</b>: fikr qoldirsangiz, baho, matn va (ko‘rsatsangiz) ism serverga yuboriladi.</li>
+</ul>
+<h2>Biz nima qilmaymiz</h2>
+<ul><li>ma’lumotlaringizni reklama uchun sotmaymiz va uchinchi shaxslarga bermaymiz;</li><li>reklama ko‘rsatmaymiz va reklama trekerlaridan foydalanmaymiz;</li><li>bankingiz, kartalaringiz va hisoblaringizga kira olmaymiz.</li></ul>
+<h2>Ma’lumotlarni qanday o‘chirish mumkin</h2>
+<ul><li>Xarajat va daromadlar — bosh ekran pastidagi «Xarajat va daromadlarni tozalash» tugmasi bilan.</li><li>Telefondagi barcha ma’lumotlar — ilovani «Uy» ekranidan o‘chiring va Safari sozlamalarida sayt ma’lumotlarini tozalang.</li><li>Bulutdagi ma’lumotlar — ilovadagi «Fikr qoldirish» yoki GitHub orqali yozing, o‘chirib beramiz.</li></ul>
+<h2>Bolalar</h2>
+<p>Ilova 13 yoshgacha bo‘lgan bolalar uchun mo‘ljallanmagan va ularning ma’lumotlarini ataylab yig‘maydi.</p>
+<h2>O‘zgarishlar va aloqa</h2>
+<p>Siyosat o‘zgarsa, yangi versiya shu sahifada yangi sana bilan chiqadi. Savollar — ilovadagi «Fikr qoldirish» orqali yoki dasturchi sahifasida: <a href="https://github.com/khmukhammadkhonov-cpu/Xomacheck">github.com/khmukhammadkhonov-cpu/Xomacheck</a>.</p>
+</section>
+
+<section data-l="en">
+<h1>Privacy Policy</h1>
+<p class="upd">Effective December 13, 2026 · Xomacheck app</p>
+<div class="box"><b>In short:</b> your expenses and income are stored on your phone. We do not sell data, show ads, or keep your finances on a server in readable form. Data reaches the cloud only if you turn on sync yourself, and it is encrypted on your phone first.</div>
+<h2>What the app stores</h2>
+<ul>
+<li><b>Expenses, income, debts, goals, budgets, cards, recurring payments</b> — what you enter yourself. For cards only a name and, optionally, the last digits are stored; the app never asks for a full card number.</li>
+<li><b>Receipt photos</b> — stored only on your device and never uploaded.</li>
+<li><b>Settings</b>: language, currency, theme, PIN (as a strong hash, never in plain form).</li>
+</ul>
+<p>All of this lives in your browser storage on your phone (localStorage and IndexedDB) and does not leave the device unless you turn on the cloud.</p>
+<h2>Cloud sync (optional)</h2>
+<p>If you turn on sync, your data is encrypted on the phone with AES-GCM using a key derived from your sync key. The server (Supabase) receives only the encrypted block and a hash used to find it. The sync key itself is never sent, so nobody — neither we nor the host — can read your data without it.</p>
+<p>If you sign in by email, your address is processed by Supabase for sign-in, and sign-in emails are sent through Brevo.</p>
+<h2>Face ID and PIN</h2>
+<p>Face ID or fingerprint unlock uses the built-in security of iPhone/Android. Your biometric data is never available to the app and is never sent anywhere. The PIN is stored on the device as a hash (PBKDF2 with a random salt).</p>
+<h2>What goes over the internet</h2>
+<ul>
+<li><b>Exchange rates</b> are loaded from open.er-api.com. The service sees only the request and your IP address, not your expenses.</li>
+<li><b>Fonts</b> are loaded from Google Fonts (fonts.googleapis.com).</li>
+<li><b>Anonymous statistics</b>: the abacus.jasoncameron.dev counter only counts opens, installs and daily users. No expenses, names or identifiers are sent.</li>
+<li><b>Bank SMS</b> (if you set up the iPhone shortcut yourself): the SMS text is sent with your token to your private inbox on Supabase, and the app picks it up to create an expense.</li>
+<li><b>Feedback</b>: if you leave feedback, the rating, text and name (if given) are sent to the server.</li>
+</ul>
+<h2>What we don't do</h2>
+<ul><li>sell or share your data with third parties for advertising;</li><li>show ads or use advertising trackers;</li><li>access your bank, cards or accounts.</li></ul>
+<h2>How to delete your data</h2>
+<ul><li>Expenses and income — the “Reset expenses and income” button at the bottom of the main screen.</li><li>All data on the phone — remove the app from the Home Screen and clear website data in Safari settings.</li><li>Cloud data — contact us via “Leave feedback” in the app or on GitHub and we will delete it.</li></ul>
+<h2>Children</h2>
+<p>The app is not directed at children under 13 and does not knowingly collect their data.</p>
+<h2>Changes and contact</h2>
+<p>If this policy changes, the new version will appear on this page with a new date. Questions — via “Leave feedback” in the app or on the developer page: <a href="https://github.com/khmukhammadkhonov-cpu/Xomacheck">github.com/khmukhammadkhonov-cpu/Xomacheck</a>.</p>
+</section>
+
+<footer>© 2026 Xomacheck · <a href="./">Открыть приложение / Ilovani ochish / Open the app</a></footer>
+</main>
+<script>
+(function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('rashody.lang')}catch(e){}
+var l=['ru','uz','en'].indexOf(q)>=0?q:['ru','uz','en'].indexOf(s)>=0?s:((navigator.language||'').slice(0,2)==='uz'?'uz':(navigator.language||'').slice(0,2)==='en'?'en':'ru');
+function set(x){document.documentElement.lang=x;document.title={ru:'Xomacheck — Политика конфиденциальности',uz:'Xomacheck — Maxfiylik siyosati',en:'Xomacheck — Privacy Policy'}[x];[].forEach.call(document.querySelectorAll('[data-set]'),function(b){b.setAttribute('aria-pressed',b.dataset.set===x)})}
+set(l);document.querySelector('.langs').addEventListener('click',function(e){var b=e.target.closest('[data-set]');if(b)set(b.dataset.set)})})();
+</script>
+</body>
+</html>
