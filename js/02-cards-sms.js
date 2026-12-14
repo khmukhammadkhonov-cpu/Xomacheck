@@ -119,8 +119,8 @@ function parseSms(t){
   return {type,it,amount:pick.v,cur:pick.cur,last4:l4m?l4m[1]:'',note,cat:guessCat(low),balance:bal?bal.v:null,balCur:bal?bal.cur:''};
 }
 function syncBal(c,p){if(!c||p.balance==null)return;const target=conv(p.balance,p.balCur||ccy,ccy),now=cardBal(c);c.amt=Math.round((c.amt+target-now)*100)/100;fxNew(c)}
-function addParsed(p,date){dropDemo();const c=p.last4?cards.find(x=>x.last4===p.last4):null;
-  const o={id:uid(),amt:p.amount,note:p.note,date,ts:Date.now(),card:c?c.id:'',src:'sms'};o.oa=p.amount;o.oc=CUR[p.cur]?p.cur:ccy;fx(o);
+function addParsed(p,date){dropDemo();const c=p.cardId?cards.find(x=>x.id===p.cardId):p.last4?cards.find(x=>x.last4===p.last4):null;
+  const o={id:uid(),amt:p.amount,note:p.note,date,ts:Date.now(),card:c?c.id:'',src:p.src||'sms'};o.oa=p.amount;o.oc=CUR[p.cur]?p.cur:ccy;fx(o);
   if(p.type==='inc'){o.t=IT[p.it]?p.it:'other';incs.push(o)}else{o.cat=p.cat;items.push(o)}syncBal(c,p)}
 function fillParsed(p){const c=p.last4?cards.find(x=>x.last4===p.last4):null,a=Math.round(conv(p.amount,p.cur,ccy)*100)/100,v=String(a).replace('.',',');
   if(p.type==='inc'){openInc();selIT=IT[p.it]?p.it:'other';ichips();$('f-bud').value=v;$('f-inote').value=p.note;if(c){selICard=c.id;renderCC()}}
