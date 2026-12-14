@@ -30,14 +30,27 @@ const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
 const CUR={UZS:{n:({uz:"So'm",en:'Sum'}[L]||'Сум'),s:({uz:"so'm",en:'sum'}[L]||'сум')},RUB:{n:tr('Рубль'),s:'₽'},USD:{n:tr('Доллар'),s:'$',pre:1},EUR:{n:tr('Евро'),s:'€'},KZT:{n:tr('Тенге'),s:'₸'}};
 let ccy='RUB';try{const c=localStorage.getItem('rashody.cur');if(CUR[c])ccy=c}catch(e){}
 const RDEF={USD:1,UZS:12200,RUB:82.6,EUR:0.93,KZT:470};
-let RATES={...RDEF},RT=0;try{const r=JSON.parse(localStorage.getItem('rashody.rates')||'null');if(r&&r.r){RATES={...RDEF,...r.r};RT=r.t||0}}catch(e){}
+let RATES={...RDEF},RT=0,RSRC='';try{const r=JSON.parse(localStorage.getItem('rashody.rates')||'null');if(r&&r.r){RATES={...RDEF,...r.r};RT=r.t||0;RSRC=r.s||''}}catch(e){}
 const conv=(v,f,t)=>(!f||!t||f===t||!RATES[f]||!RATES[t])?v:v/RATES[f]*RATES[t];
 function fx(o){if(!o)return;if(o.oa==null){o.oa=o.amt;o.oc=ccy}o.amt=o.oc===ccy?o.oa:Math.round(conv(o.oa,o.oc,ccy)*100)/100}
 function fxNew(o){o.oa=o.amt;o.oc=ccy;return o}
 let cards=[];try{cards=JSON.parse(localStorage.getItem('rashody.cards')||'[]')||[]}catch(e){}
 function fxAll(){for(const c of cards)fx(c);for(const i of items)fx(i);for(const i of incs)fx(i);for(const x of debts){fx(x);for(const p of x.pays||[])fx(p)}}
 const rateTxt=()=>{const u=ccy==='USD'?'UZS':ccy;return '1 $ = '+(CUR[u].pre?CUR[u].s+nf.format(Math.round(RATES[u]*100)/100):nf.format(Math.round(RATES[u]*100)/100)+' '+CUR[u].s)};
-async function loadRates(force){try{if(!force&&Date.now()-RT<6*36e5&&new Date(RT).toDateString()===new Date().toDateString())return;const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.rates)return;const n={};for(const k in RDEF)if(j.rates[k]>0)n[k]=j.rates[k];RATES={...RDEF,...n};RT=Date.now();try{localStorage.setItem('rashody.rates',JSON.stringify({t:RT,r:n}))}catch(e){}fxAll();saveLocal();render()}catch(e){}}
+/* Курсы: сначала ЦБ Узбекистана (cbu.uz), если не вышло — международный сервис. RATES — сколько единиц валюты за 1 доллар */
+const CBU_URL='https://cbu.uz/uz/arkhiv-kursov-valyut/json/';
+function cbuParse(a){if(!Array.isArray(a))return null;const m={};for(const x of a)if(x&&x.Ccy){const v=parseFloat(String(x.Rate).replace(',','.'))/(parseFloat(x.Nominal)||1);if(v>0)m[x.Ccy]=v}
+  if(!(m.USD>0))return null;const n={UZS:m.USD};for(const k of ['RUB','EUR','KZT'])if(m[k]>0)n[k]=m.USD/m[k];return n}
+const tmo=ms=>{try{return AbortSignal.timeout(ms)}catch(e){return undefined}};
+async function cbuFetch(){
+  try{const C=window.Capacitor,H=C&&C.Plugins&&C.Plugins.CapacitorHttp;if(H&&C.isNativePlatform&&C.isNativePlatform()){const r=await H.get({url:CBU_URL});const n=cbuParse(typeof r.data==='string'?JSON.parse(r.data):r.data);if(n)return n}}catch(e){}  // iOS-приложение: без ограничений браузера
+  try{const r=await fetch(CBU_URL,{cache:'no-store',signal:tmo(8000)});if(r.ok){const n=cbuParse(await r.json());if(n)return n}}catch(e){}  // напрямую с сайта ЦБ
+  try{const C=window.XOMA_CFG||{};if(C.url&&C.key){const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/cbu_rates',{method:'POST',headers:sbH(),body:'{}',signal:tmo(8000)});if(r.ok){const n=cbuParse(await r.json());if(n)return n}}}catch(e){}  // через свой Supabase (supabase/rates.sql)
+  return null}
+async function loadRates(force){try{if(!force&&Date.now()-RT<6*36e5&&new Date(RT).toDateString()===new Date().toDateString())return;
+  let n=await cbuFetch(),src='cbu';
+  if(!n){src='intl';const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store',signal:tmo(8000)});if(!r.ok)return;const j=await r.json();if(!j||!j.rates)return;n={};for(const k in RDEF)if(j.rates[k]>0)n[k]=j.rates[k]}
+  RATES={...RDEF,...n};RT=Date.now();RSRC=src;try{localStorage.setItem('rashody.rates',JSON.stringify({t:RT,r:n,s:src}))}catch(e){}fxAll();saveLocal();render()}catch(e){}}
 const rub=v=>CUR[ccy].pre?CUR[ccy].s+nf.format(v):nf.format(v)+' '+CUR[ccy].s;
 let tAnim=0;
 function countTo(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=rub(to);return}cancelAnimationFrame(tAnim);const t0=performance.now(),D=700;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=rub(k<1?Math.round(from+(to-from)*e):to);if(k<1)tAnim=requestAnimationFrame(step)};tAnim=requestAnimationFrame(step);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -83,7 +96,7 @@ function loadLocal(){
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:items.filter(i=>!i.demo),incs,debts}));localStorage.setItem('rashody.cards',JSON.stringify(cards))}catch(e){}}
 
-function rline(){const e=$('rline');if(!e)return;const W={ru:['Курс','обновлён','сегодня в','примерный, обновится при интернете'],uz:['Kurs','yangilandi','bugun','taxminiy, internet bo\'lganda yangilanadi'],en:['Rate','updated','today at','approximate, updates when online']}[L]||[];const d=RT?new Date(RT):null;e.textContent=W[0]+': '+rateTxt()+' · '+(d?W[1]+' '+(d.toDateString()===new Date().toDateString()?W[2]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()):pad2(d.getDate())+'.'+pad2(d.getMonth()+1)):W[3])}
+function rline(){const e=$('rline');if(!e)return;const W={ru:['Курс','обновлён','сегодня в','примерный, обновится при интернете'],uz:['Kurs','yangilandi','bugun','taxminiy, internet bo\'lganda yangilanadi'],en:['Rate','updated','today at','approximate, updates when online']}[L]||[];if(RSRC==='cbu')W[0]={ru:'Курс ЦБ',uz:'MB kursi',en:'CBU rate'}[L]||W[0];const d=RT?new Date(RT):null;e.textContent=W[0]+': '+rateTxt()+' · '+(d?W[1]+' '+(d.toDateString()===new Date().toDateString()?W[2]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()):pad2(d.getDate())+'.'+pad2(d.getMonth()+1)):W[3])}
 function render(){
   rline();renderCards();
   for(const e of document.querySelectorAll('.cs'))e.textContent=CUR[ccy].s;
