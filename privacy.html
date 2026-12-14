@@ -60,6 +60,8 @@ html[lang=ru] [data-l=ru],html[lang=uz] [data-l=uz],html[lang=en] [data-l=en]{di
 <ul>
 <li><b>Курсы валют</b> загружаются с open.er-api.com. Сервис видит только сам запрос и ваш IP-адрес, без ваших трат.</li>
 <li><b>Шрифты</b> загружаются с Google Fonts (fonts.googleapis.com).</li>
+<li><b>Курсы валют</b> берутся с сайта ЦБ Узбекистана (cbu.uz), запасной вариант — open.er-api.com. Никаких ваших данных туда не уходит.</li>
+<li><b>Модули</b> для чтения Excel-выписок и распознавания чеков загружаются с cdn.jsdelivr.net только когда вы ими пользуетесь. Выписки и фото чеков обрабатываются на телефоне и никуда не отправляются.</li>
 <li><b>Анонимная статистика</b>: счётчик abacus.jasoncameron.dev считает только количество открытий, установок и пользователей за день. Никаких трат, имён или идентификаторов туда не отправляется.</li>
 <li><b>SMS от банка</b> (если вы сами настроите команду iPhone): текст SMS отправляется в ваш личный ящик на сервере Supabase с вашим токеном, приложение забирает его, чтобы создать трату.</li>
 <li><b>Отзывы</b>: если вы оставите отзыв, на сервер уйдут оценка, текст и имя (если вы его укажете).</li>
@@ -106,6 +108,8 @@ html[lang=ru] [data-l=ru],html[lang=uz] [data-l=uz],html[lang=en] [data-l=en]{di
 <ul>
 <li><b>Valyuta kurslari</b> open.er-api.com’dan yuklanadi. Xizmat faqat so‘rov va IP-manzilingizni ko‘radi, xarajatlaringizni emas.</li>
 <li><b>Shriftlar</b> Google Fonts’dan (fonts.googleapis.com) yuklanadi.</li>
+<li><b>Valyuta kurslari</b> O‘zbekiston Markaziy banki saytidan (cbu.uz) olinadi, zaxira — open.er-api.com. U yerga sizning ma’lumotlaringiz yuborilmaydi.</li>
+<li><b>Excel ko‘chirmalari va cheklarni tanish modullari</b> faqat foydalanganingizda cdn.jsdelivr.net’dan yuklanadi. Ko‘chirmalar va chek rasmlari telefonda qayta ishlanadi va hech qayerga yuborilmaydi.</li>
 <li><b>Anonim statistika</b>: abacus.jasoncameron.dev hisoblagichi faqat ochilishlar, o‘rnatishlar va kunlik foydalanuvchilar sonini hisoblaydi. Xarajat, ism yoki identifikator yuborilmaydi.</li>
 <li><b>Bank SMS’lari</b> (agar iPhone buyrug‘ini o‘zingiz sozlasangiz): SMS matni tokeningiz bilan Supabase’dagi shaxsiy qutingizga yuboriladi, ilova undan xarajat yaratadi.</li>
 <li><b>Fikrlar</b>: fikr qoldirsangiz, baho, matn va (ko‘rsatsangiz) ism serverga yuboriladi.</li>
@@ -140,6 +144,8 @@ html[lang=ru] [data-l=ru],html[lang=uz] [data-l=uz],html[lang=en] [data-l=en]{di
 <ul>
 <li><b>Exchange rates</b> are loaded from open.er-api.com. The service sees only the request and your IP address, not your expenses.</li>
 <li><b>Fonts</b> are loaded from Google Fonts (fonts.googleapis.com).</li>
+<li><b>Exchange rates</b> come from the Central Bank of Uzbekistan (cbu.uz), with open.er-api.com as a fallback. None of your data is sent there.</li>
+<li><b>Modules</b> for reading Excel statements and recognising receipts are loaded from cdn.jsdelivr.net only when you use them. Statements and receipt photos are processed on the phone and are not sent anywhere.</li>
 <li><b>Anonymous statistics</b>: the abacus.jasoncameron.dev counter only counts opens, installs and daily users. No expenses, names or identifiers are sent.</li>
 <li><b>Bank SMS</b> (if you set up the iPhone shortcut yourself): the SMS text is sent with your token to your private inbox on Supabase, and the app picks it up to create an expense.</li>
 <li><b>Feedback</b>: if you leave feedback, the rating, text and name (if given) are sent to the server.</li>
