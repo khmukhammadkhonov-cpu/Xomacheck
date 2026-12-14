@@ -563,3 +563,9 @@ details.cbx summary{cursor:pointer;margin:0}
 .xocr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px}
 .xocr[hidden]{display:none}
 .xocr .cchip .ih{font-size:12px}
+
+/* семейный бюджет */
+.famf{margin:12px 0 0}
+.famf[hidden]{display:none}
+.famqr{background:#fff;border-radius:14px;padding:10px;width:220px;max-width:70%;margin:8px auto 0}
+.famqr svg{display:block;width:100%;height:auto}

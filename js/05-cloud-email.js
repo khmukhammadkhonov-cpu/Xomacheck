@@ -46,13 +46,18 @@ const delClean=o=>{const r={},old=Date.now()-400*864e5;if(o&&typeof o==='object'
 const allIds=()=>{const s=new Set();for(const a of [items.filter(i=>!i.demo),incs,debts,cards,rec,goals])for(const x of a||[])if(x&&x.id)s.add(String(x.id));for(const k in bud)s.add('bud:'+k);return s};
 let knownIds=null;
 function trackDel(){const now=allIds();if(knownIds){const t=Date.now();for(const id of knownIds)if(!now.has(id))DEL[id]=t}for(const id of now)if(id in DEL)delete DEL[id];DEL=delClean(DEL);knownIds=now;lsSet('rashody.del',JSON.stringify(DEL))}
-const blob=()=>({items:items.filter(i=>!i.demo),incs,debts,cards,bud,rec,goals,del:DEL});
+/* участники семейного бюджета (id → {n: имя, t: время}) — синхронизируются вместе с данными */
+let famMembers={};try{const o=JSON.parse(lsGet('rashody.fmem')||'{}');if(o&&typeof o==='object')famMembers=o}catch(e){}
+const famClean=o=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=o[k];if(typeof k==='string'&&k.length<=40&&v&&typeof v==='object')r[k]={n:xStr0(v.n,30),t:+v.t||0}}return r};
+const famMerge=(a,b)=>{const r={...a};for(const k in b)if(!r[k]||b[k].t>=r[k].t)r[k]=b[k];return r};
+const xStr0=(v,n)=>(typeof v==='string'?v:'').slice(0,n);
+const blob=()=>({items:items.filter(i=>!i.demo),incs,debts,cards,bud,rec,goals,del:DEL,members:famMembers});
 const blobStr=()=>JSON.stringify(blob(),(k,v)=>k==='amt'?undefined:v);
 let mod=+(lsGet('rashody.mod')||0),synced=+(lsGet('rashody.synced')||0),pushT=0,lastSync=+(lsGet('rashody.lsync')||0);
 const _svC=saveLocal;saveLocal=function(){_svC();trackDel();const h=bHash(blobStr());if(h!==lsGet('rashody.bh')){lsSet('rashody.bh',h);mod=Date.now();lsSet('rashody.mod',String(mod));if(auth||skey()){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),1500)}}};
-function applyBlob(d){items=d.items||[];incs=d.incs||[];debts=d.debts||[];cards=d.cards||[];bud=d.bud||{};rec=d.rec||[];goals=d.goals||[];demo=false;DEL=delClean({...DEL,...delClean(d.del)});for(const id in DEL){if(id.startsWith('bud:'))delete bud[id.slice(4)]}const dl=a=>a.filter(x=>!(x&&x.id!=null&&String(x.id) in DEL));items=dl(items);incs=dl(incs);debts=dl(debts);cards=dl(cards);rec=dl(rec);goals=dl(goals);knownIds=allIds();lsSet('rashody.del',JSON.stringify(DEL));fxAll();_svC();lsSet('rashody.bh',bHash(blobStr()));render()}
+function applyBlob(d){items=d.items||[];incs=d.incs||[];debts=d.debts||[];cards=d.cards||[];bud=d.bud||{};rec=d.rec||[];goals=d.goals||[];demo=false;DEL=delClean({...DEL,...delClean(d.del)});{famMembers=famMerge(famMembers,famClean(d.members));lsSet('rashody.fmem',JSON.stringify(famMembers))}for(const id in DEL){if(id.startsWith('bud:'))delete bud[id.slice(4)]}const dl=a=>a.filter(x=>!(x&&x.id!=null&&String(x.id) in DEL));items=dl(items);incs=dl(incs);debts=dl(debts);cards=dl(cards);rec=dl(rec);goals=dl(goals);knownIds=allIds();lsSet('rashody.del',JSON.stringify(DEL));fxAll();_svC();lsSet('rashody.bh',bHash(blobStr()));render()}
 function mergeArr(a,b){const m=new Map();for(const x of b||[])m.set(x.id,x);for(const x of a||[])m.set(x.id,x);return [...m.values()]}
-function mergeBlob(loc,cl){return {items:mergeArr(loc.items,cl.items),incs:mergeArr(loc.incs,cl.incs),debts:mergeArr(loc.debts,cl.debts),cards:mergeArr(loc.cards,cl.cards),rec:mergeArr(loc.rec,cl.rec),goals:mergeArr(loc.goals,cl.goals),bud:{...(cl.bud||{}),...(loc.bud||{})},del:{...delClean(cl.del),...delClean(loc.del)}}}
+function mergeBlob(loc,cl){return {items:mergeArr(loc.items,cl.items),incs:mergeArr(loc.incs,cl.incs),debts:mergeArr(loc.debts,cl.debts),cards:mergeArr(loc.cards,cl.cards),rec:mergeArr(loc.rec,cl.rec),goals:mergeArr(loc.goals,cl.goals),bud:{...(cl.bud||{}),...(loc.bud||{})},del:{...delClean(cl.del),...delClean(loc.del)},members:famMerge(famClean(cl.members),famClean(loc.members))}}
 const hasData=d=>d&&((d.items||[]).length||(d.incs||[]).length||(d.cards||[]).length||(d.goals||[]).length);
 let syncBusy=false;
 async function push(t){const r=await fetch(SBU()+'/rest/v1/user_data',{method:'POST',headers:{apikey:SBK(),Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:auth.uid,data:blob(),mod,updated_at:new Date().toISOString()})});return r.ok}

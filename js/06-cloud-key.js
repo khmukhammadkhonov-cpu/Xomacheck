@@ -31,7 +31,7 @@ card:'Key ····{0}',shareT:'Xomacheck cloud key',net:'Cannot reach the server
 const kst=(k,...a)=>((KST[L]||KST.ru)[k]||KST.ru[k]||'').replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const KAB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function skey(){try{return localStorage.getItem('rashody.skey')||''}catch(e){return ''}}
-const kNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const kNorm=s=>{s=String(s||'');const m=/join=([A-Za-z0-9-]+)/.exec(s);if(m)s=m[1];return s.toUpperCase().replace(/[^A-Z0-9]/g,'')};  // можно вставить и ключ, и ссылку-приглашение
 const kFmt=k=>k.match(/.{1,4}/g).join('-');
 function kNew(){let s='';while(s.length<20){const a=new Uint8Array(32);crypto.getRandomValues(a);for(const x of a)if(x<248&&s.length<20)s+=KAB[x%31]}return s}
 const hexB=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
