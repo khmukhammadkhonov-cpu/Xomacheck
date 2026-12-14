@@ -169,7 +169,7 @@ function showToast(m){$('tmsg').textContent=m;$('toast').classList.add('on');cle
 $('undo').addEventListener('click',()=>{if(lastDel){items.push(lastDel);put(lastDel);lastDel=null;saveLocal();render()}$('toast').classList.remove('on')});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;if(b.dataset.inc){openInc();return}if(b.dataset.plan){openDebts();return}const it=items.find(i=>i.id===b.dataset.id);if(it)openForm(it)});
 $('add').addEventListener('click',()=>openForm());
-$('addinc').addEventListener('click',openInc);
+$('addinc').addEventListener('click',()=>openInc());
 $('close').addEventListener('click',closeForm);
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeForm()});
 $('prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render();slide(-1)});
@@ -183,7 +183,7 @@ function ichips(){$('ichips').innerHTML=ITYPES.map(c=>'<button type="button" cla
 function ilist(){const y=view.getFullYear(),m=view.getMonth();const l=incs.filter(i=>{const d=parse(i.date);return d.getFullYear()===y&&d.getMonth()===m}).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);$('ilist').innerHTML=l.length?tr('<p class="ih">Доходы за ')+MON[m].toLowerCase()+'</p>'+l.map(i=>{const t=IT[i.t]||IT.other,dd=parse(i.date);return '<div class="irow"><i class="dot" style="background:'+t.c+'"></i><span class="rt"><b>'+esc(i.note||t.n)+'</b><span>'+esc(t.n)+' · '+dd.getDate()+' '+MONG[dd.getMonth()]+'</span></span><span class="amt">+'+rub(i.amt)+'</span><button type="button" class="x" data-del="'+esc(i.id)+tr('" aria-label="Удалить доход">×</button></div>')}).join(''):''}
 $('ichips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;selIT=b.dataset.t;for(const c of $('ichips').children)c.setAttribute('aria-pressed',c.dataset.t===selIT)});
 $('ilist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;incs=incs.filter(i=>i.id!==b.dataset.del);saveLocal();ilist();render()});
-$('setb').addEventListener('click',openInc);
+$('setb').addEventListener('click',()=>openInc());
 $('bclose').addEventListener('click',()=>$('bscrim').classList.remove('on'));
 $('bscrim').addEventListener('click',e=>{if(e.target===$('bscrim'))$('bscrim').classList.remove('on')});
 $('bform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('f-bud').value.replace(/\s/g,'').replace(',','.'));if(!(v>0)){$('ierr').textContent=tr('Введи сумму больше нуля');$('f-bud').focus();return}const date=$('f-idate').value||ymd(new Date());incs.push(fxNew({id:uid(),t:selIT,amt:Math.round(v*100)/100,note:$('f-inote').value.trim(),date,ts:Date.now(),card:selICard}));const dd=parse(date);view=new Date(dd.getFullYear(),dd.getMonth(),1);saveLocal();render();$('bscrim').classList.remove('on');buddy(tr('Ура, доход! 🤑'),'joy');moneyRain();kaching()});
@@ -822,7 +822,7 @@ function openRec(){openT(tx('recT'),'<p class="ih" style="margin-top:0">'+tx('re
   '<p class="err" id="rerr2"></p><button type="button" class="btn" id="recadd" style="width:100%">'+tx('add')+'</button>');$('r-cat').value='home'}
 function runRec(){const t=new Date(),cm=curMonth();let n=0;
   for(const r of rec){let lm=r.last;while(lm<cm){lm++;const y=Math.floor(lm/12),m=lm%12,dim=new Date(y,m+1,0).getDate(),d=Math.min(r.day,dim);if(lm===cm&&t.getDate()<d){lm--;break}
-    const o={id:uid(),cat:r.cat,note:r.name,date:y+'-'+pad2(m+1)+'-'+pad2(d),ts:Date.now(),card:r.card||'',src:'rec',amt:r.amt};o.oa=r.oa;o.oc=r.oc;fx(o);dropDemo();items.push(o);n++}r.last=lm}
+    const o={id:'rec-'+r.id+'-'+lm,cat:r.cat,note:r.name,date:y+'-'+pad2(m+1)+'-'+pad2(d),ts:Date.now(),card:r.card||'',src:'rec',amt:r.amt};o.oa=r.oa;o.oc=r.oc;fx(o);dropDemo();items.push(o);n++}r.last=lm}
   if(n){saveLocal();render();buddy(tx('recAdded')+n,'joy')}}
 /* goals */
 function goalList(){if(!goals.length)return '<p class="ih">'+tx('goalNone')+'</p>';const S=aiStats(),ms=S.mSave;
@@ -842,7 +842,7 @@ function openCharts(){const S=aiStats(),cm=S.cm;if(!S.arr.length&&!incs.length)r
    (cs.length?'<p class="ch">'+tx('ch2')+'</p><div class="dwrap">'+svgDonut(cs)+'<ul class="cats">'+cs.slice(0,8).map(p=>'<li><i class="dot" style="background:'+p.c+'"></i><span class="n">'+esc(p.n)+'</span><span class="v">'+Math.round(p.v/S.spent*100)+'%</span></li>').join('')+'</ul></div>':'')+
    '<p class="ch">'+tx('ch3')+'</p>'+svgBars(days,['a'],['#4fd1ff'],90))}
 /* search */
-function openFind(){openT(tx('fT'),'<input class="tin big" id="fq" placeholder="'+tx('fPh')+'" autocomplete="off"><p class="ih" id="fsum"></p><div id="fres"></div>');setTimeout(()=>$('fq').focus(),80)}
+function openFind(){openT(tx('fT'),'<input class="tin big" id="fq" placeholder="'+tx('fPh')+'" autocomplete="off"><p class="ih" id="fsum"></p><div id="fres"></div>');setTimeout(()=>{const f=$('fq');if(f)f.focus()},80)}
 function doFind(q){q=q.trim().toLowerCase();if(!q){$('fres').innerHTML='';$('fsum').textContent='';return}const qn=q.replace(/\s/g,'');
   const all=items.filter(i=>!i.demo).map(i=>({...i,inc:false,cn:(CAT[i.cat]||CAT.other).n})).concat(incs.map(i=>({...i,inc:true,cn:(IT[i.t]||IT.other).n})));
   const r=all.filter(i=>(i.note||'').toLowerCase().includes(q)||i.cn.toLowerCase().includes(q)||String(Math.round(i.amt)).includes(qn)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
@@ -954,13 +954,19 @@ async function token(){if(!auth)return null;if(Date.now()<auth.exp-60000)return 
     if(!r.ok){if(r.status>=400&&r.status<500){auth=null;lsSet('rashody.auth',null);renderCloud()}return null}setSess(await r.json());return auth.at}catch(e){return null}}
 /* change tracking */
 const bHash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)};
-const blob=()=>({items:items.filter(i=>!i.demo),incs,debts,cards,bud,rec,goals});
+/* удалённые записи (id → время), чтобы синхронизация их не возвращала */
+let DEL={};try{const o=JSON.parse(lsGet('rashody.del')||'{}');if(o&&typeof o==='object')DEL=o}catch(e){}
+const delClean=o=>{const r={},old=Date.now()-400*864e5;if(o&&typeof o==='object')for(const k in o){const t=+o[k];if(typeof k==='string'&&k.length<=80&&isFinite(t)&&t>old)r[k]=t}return r};
+const allIds=()=>{const s=new Set();for(const a of [items.filter(i=>!i.demo),incs,debts,cards,rec,goals])for(const x of a||[])if(x&&x.id)s.add(String(x.id));for(const k in bud)s.add('bud:'+k);return s};
+let knownIds=null;
+function trackDel(){const now=allIds();if(knownIds){const t=Date.now();for(const id of knownIds)if(!now.has(id))DEL[id]=t}for(const id of now)if(id in DEL)delete DEL[id];DEL=delClean(DEL);knownIds=now;lsSet('rashody.del',JSON.stringify(DEL))}
+const blob=()=>({items:items.filter(i=>!i.demo),incs,debts,cards,bud,rec,goals,del:DEL});
 const blobStr=()=>JSON.stringify(blob(),(k,v)=>k==='amt'?undefined:v);
 let mod=+(lsGet('rashody.mod')||0),synced=+(lsGet('rashody.synced')||0),pushT=0,lastSync=+(lsGet('rashody.lsync')||0);
-const _svC=saveLocal;saveLocal=function(){_svC();const h=bHash(blobStr());if(h!==lsGet('rashody.bh')){lsSet('rashody.bh',h);mod=Date.now();lsSet('rashody.mod',String(mod));if(auth||skey()){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),1500)}}};
-function applyBlob(d){items=d.items||[];incs=d.incs||[];debts=d.debts||[];cards=d.cards||[];bud=d.bud||{};rec=d.rec||[];goals=d.goals||[];demo=false;fxAll();_svC();lsSet('rashody.bh',bHash(blobStr()));render()}
+const _svC=saveLocal;saveLocal=function(){_svC();trackDel();const h=bHash(blobStr());if(h!==lsGet('rashody.bh')){lsSet('rashody.bh',h);mod=Date.now();lsSet('rashody.mod',String(mod));if(auth||skey()){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),1500)}}};
+function applyBlob(d){items=d.items||[];incs=d.incs||[];debts=d.debts||[];cards=d.cards||[];bud=d.bud||{};rec=d.rec||[];goals=d.goals||[];demo=false;DEL=delClean({...DEL,...delClean(d.del)});for(const id in DEL){if(id.startsWith('bud:'))delete bud[id.slice(4)]}const dl=a=>a.filter(x=>!(x&&x.id!=null&&String(x.id) in DEL));items=dl(items);incs=dl(incs);debts=dl(debts);cards=dl(cards);rec=dl(rec);goals=dl(goals);knownIds=allIds();lsSet('rashody.del',JSON.stringify(DEL));fxAll();_svC();lsSet('rashody.bh',bHash(blobStr()));render()}
 function mergeArr(a,b){const m=new Map();for(const x of b||[])m.set(x.id,x);for(const x of a||[])m.set(x.id,x);return [...m.values()]}
-function mergeBlob(loc,cl){return {items:mergeArr(loc.items,cl.items),incs:mergeArr(loc.incs,cl.incs),debts:mergeArr(loc.debts,cl.debts),cards:mergeArr(loc.cards,cl.cards),rec:mergeArr(loc.rec,cl.rec),goals:mergeArr(loc.goals,cl.goals),bud:{...(cl.bud||{}),...(loc.bud||{})}}}
+function mergeBlob(loc,cl){return {items:mergeArr(loc.items,cl.items),incs:mergeArr(loc.incs,cl.incs),debts:mergeArr(loc.debts,cl.debts),cards:mergeArr(loc.cards,cl.cards),rec:mergeArr(loc.rec,cl.rec),goals:mergeArr(loc.goals,cl.goals),bud:{...(cl.bud||{}),...(loc.bud||{})},del:{...delClean(cl.del),...delClean(loc.del)}}}
 const hasData=d=>d&&((d.items||[]).length||(d.incs||[]).length||(d.cards||[]).length||(d.goals||[]).length);
 let syncBusy=false;
 async function push(t){const r=await fetch(SBU()+'/rest/v1/user_data',{method:'POST',headers:{apikey:SBK(),Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:auth.uid,data:blob(),mod,updated_at:new Date().toISOString()})});return r.ok}
@@ -1056,7 +1062,7 @@ const KAB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function skey(){try{return localStorage.getItem('rashody.skey')||''}catch(e){return ''}}
 const kNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const kFmt=k=>k.match(/.{1,4}/g).join('-');
-function kNew(){const a=new Uint8Array(20);crypto.getRandomValues(a);let s='';for(const x of a)s+=KAB[x%31];return s}
+function kNew(){let s='';while(s.length<20){const a=new Uint8Array(32);crypto.getRandomValues(a);for(const x of a)if(x<248&&s.length<20)s+=KAB[x%31]}return s}
 const hexB=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1113,7 +1119,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.4.1';
+const APPV='3.4.2';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
@@ -1284,7 +1290,7 @@ setTimeout(()=>{rcpKeys().then(ks=>{if(!items.some(i=>!i.demo))return;const ids=
 /* ---------- 6. Тема ---------- */
 const xTheme=()=>{const t=lsG('rashody.theme')||'dark';return t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t==='light'||t==='pink'?t:'dark'};
 function xApplyTheme(){const t=xTheme();document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef5f2':t==='pink'?'#12040e':'#050b0a'}
-xApplyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',xApplyTheme)}catch(e){}
+xApplyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>xApplyTheme())}catch(e){}
 function openTheme(){const c=lsG('rashody.theme')||'dark';openT(xt('thT'),['dark','light','pink','auto'].map(k=>'<button type="button" class="btn '+(k===c?'':'ghost')+'" data-th="'+k+'" style="width:100%;margin-top:10px">'+xt({dark:'thDark',light:'thLight',pink:'thPink',auto:'thAuto'}[k])+'</button>').join('')+'<p class="ih">'+xt('thH')+'</p>')}
 $('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsS('rashody.theme',b.dataset.th);xApplyTheme();openTheme()});
 
