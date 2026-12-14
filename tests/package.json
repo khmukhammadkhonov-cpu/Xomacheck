@@ -1,0 +1,7 @@
+{
+  "name": "xomacheck-tests",
+  "private": true,
+  "description": "Автотесты Xomacheck: npm ci && npx playwright install chromium && npm test",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.49.1" }
+}
