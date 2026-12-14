@@ -535,3 +535,10 @@ html[data-theme=pink]{background:#12040e}
 :root[data-theme=pink] .rpgo,:root[data-theme=pink] .obgo{background:linear-gradient(110deg,#ff4fd8,#c77dff 60%,#8b5cf6)!important;color:#2a0320!important;box-shadow:0 0 24px rgba(255,79,216,.45)}
 :root[data-theme=pink] .btn.ghost{color:var(--neon);box-shadow:none}:root[data-theme=pink] .btn.del{color:var(--coral);box-shadow:none}
 .rpbar{gap:5px}.rpb{white-space:nowrap;font-size:14px;padding:0 9px}#rpt{font-size:14px;flex:1;min-width:0}
+
+/* подписки */
+.subb{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);vertical-align:middle;margin-left:4px}
+.subsum{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.subn{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;color:var(--mute);font-size:14px}
+.subn b{color:var(--ink,inherit);font-size:17px}
+.x.substar{font-size:18px;color:var(--acc);margin-right:-6px}
