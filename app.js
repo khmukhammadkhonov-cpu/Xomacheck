@@ -323,34 +323,44 @@ const CURW={UZS:/^(uzs|сум|сўм|so'?m|soum|sum)$/i,USD:/^(usd|\$)$/i,RUB:/^
 function curOf(w){for(const k in CURW)if(CURW[k].test(w))return k;return ''}
 const GC=[['shop',/uzum|wildberries|ozon|aliexpress|mediapark|texnomart|zara|waikiki|kiyim|одежд|mall|shop|store|магазин|savdo markaz/],['food',/korzinka|makro|havas|baraka|supermarket|market|produkt|продукт|oziq|carrefour|grocery|non ?voyxona/],['cafe',/kafe|cafe|coffee|кофе|restoran|restaurant|ресторан|evos|kfc|bellissimo|oqtepa|lavash|chayxana|choyxona|burger|pizza|pitsa|safia|starbucks|mcdonald/],['trans',/yandex ?go|taxi|такси|taksi|uber|mytaxi|metro|метро|benzin|бензин|azs|азс|neft|ayoqilg|parking|temir yo|avtobus/],['health',/apteka|аптек|dorixona|pharm|klinik|clinic|клиник|stomat|medic/],['phone',/beeline|ucell|uzmobile|mobiuz|humans|uztelecom|internet|turon|sarkor|comnet/],['fun',/kino|cinema|кино|playstation|steam|netflix|spotify|youtube|magic city|bowling/],['home',/kommunal|коммунал|hududgaz|\bgaz\b|elektr|энерг|issiq|\bsuv\b|suvoqova|vodokanal|toza hudud|ijara|аренд/]];
 function guessCat(s){for(const [c,r] of GC)if(r.test(s))return c;return 'other'}
+/* что за SMS: доход или трата. Сильные слова важнее слабых; если есть и те и другие — что раньше в тексте */
+const SMS_SKIP=/(kod|код|code|parol|пароль|otp)[^\n]{0,40}\b\d{4,8}\b|tasdiqlash kodi|kodni hech|никому не сообщ|nikomu ne soob|не сообщайте|ne soobsh|otkaz|отказ|отклон|rad etildi|declined|rejected|недостаточно|nedostatochno|yetarli emas|insufficient|blokir|блокир/i;
+const SMS_SAL=/zarplat|зарплат|заработн|zarabotn|ish ?haqi|maosh|oylik maosh|\bavans|\bаванс|salary|payroll/i;
+const SMS_INC=/zachisl|зачисл|popoln|пополн|поступ|tushdi|tushum|kirim|credited|received|qaytarildi|возврат|vozvrat|refund|cashback|keshbek|кэшбэк|кешбэк|kartangizga|hisobingizga|на вашу карту|na vashu kartu|to'ldiril|toldiril|refill|top.?up|qabul qilindi/i;
+const SMS_EXP=/pokupka|покупк|oplat|оплат|spisan|списан|xarid|to'lov|tolov|yechil|chiqim|снят|snyat|purchase|payment|debit|withdraw/i;
+const SMS_INCW=/perevod na|перевод на|qabul/i,SMS_EXPW=/perevod s|перевод с|o'tkazma|otkazma|transfer/i;
+function smsType(t){const fi=(re)=>{const m=re.exec(t);return m?m.index:-1};
+  const i=fi(SMS_INC),e=fi(SMS_EXP);
+  if(i>=0&&e<0)return 'inc';if(e>=0&&i<0)return 'exp';if(i>=0&&e>=0)return i<e?'inc':'exp';
+  if(SMS_SAL.test(t))return 'inc';
+  const iw=fi(SMS_INCW),ew=fi(SMS_EXPW);if(iw>=0&&(ew<0||iw<ew))return 'inc';return 'exp'}
 function parseSms(t){
   t=String(t||'').replace(/\u00a0/g,' ');const low=t.toLowerCase();
+  if(SMS_SKIP.test(t))return null;  // коды подтверждения, отказы, недостаточно средств
   const NUM="(\\d{1,3}(?:[ ,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)",CW="(UZS|USD|RUB|RUR|EUR|KZT|сум|сўм|so'?m|soum|sum|руб\\.?|\\$|€|₽|₸)";
   const re=new RegExp(NUM+"\\s*"+CW+"(?![a-zа-я])|"+CW+"\\s*"+NUM,'gi');
   const cands=[];let m;
   while((m=re.exec(t))){const num=m[1]||m[4],cw=(m[2]||m[3]||'').replace('.','');const v=numParse(num);if(!(v>0))continue;
-    const before=low.slice(Math.max(0,m.index-24),m.index);const isBal=/(баланс|balans|balance|остат|ostat|qoldiq|dostupn|доступн|mavjud|limit|лимит)[^0-9]*$/.test(before);
+    const before=low.slice(Math.max(0,m.index-30),m.index).replace(/(?:\*+|•+|x{2,})\d{4}/g,'');const isBal=/(баланс|balans|balance|остат|ostat|qoldiq|dostupn|доступн|mavjud|limit|лимит)[^0-9]*$/.test(before);
     cands.push({v,cur:curOf(cw)||ccy,isBal,i:m.index})}
   let pick=cands.find(c=>!c.isBal);
   if(!pick){const m2=/(summa|сумма|amount|miqdor)[^0-9]{0,8}(\d[\d ,.]*\d|\d)/i.exec(t);if(m2){const v=numParse(m2[2]);if(v>0)pick={v,cur:ccy,i:m2.index}}}
   if(!pick)return null;
   const bal=cands.find(c=>c.isBal);
   const l4m=/(?:\*+|•+|x{2,}|\.{2,}|карт[аеуы]?\s*№?\s*|karta\s*|card\s*)(\d{4})(?!\d)/i.exec(t);
-  const INC=/popoln|zachisl|пополн|зачисл|поступ|kirim|to'ldir|toldir|tushum|received|credited|refill|top.?up|perevod na|перевод на|qabul|возврат|vozvrat|refund|cashback|кешбэк|кэшбэк/i;
-  const EXP=/pokupka|oplata|spisan|покупк|оплат|списан|xarid|to'lov|tolov|yechil|chiqim|payment|purchase|debit|снят|snyat|perevod s|перевод с|o'tkazma/i;
-  const type=INC.test(t)&&!EXP.test(t)?'inc':'exp';
+  const type=smsType(t),it=type==='inc'?(SMS_SAL.test(t)?'salary':'other'):'';
   const STOP=/^(UZS|USD|RUB|RUR|EUR|KZT|SUM|HUMO|HUMOCARD|UZCARD|UZKART|VISA|MASTERCARD|MASTER|CARD|KARTA|BALANS|BALANCE|POKUPKA|OPLATA|SPISANIE|POPOLNENIE|ZACHISLENIE|SUMMA|DATA|VREMYA|TASHKENT|TOSHKENT|UZB|UZ|OK|SMS|KOD|CODE|PAYMENT|PURCHASE|DEBIT|CREDIT|ОПЛАТА|ПОКУПКА|СПИСАНИЕ|ПОПОЛНЕНИЕ|БАЛАНС|КАРТА|СУМ|СУММА|ДОСТУПНО|ОСТАТОК|XARID|TO'LOV)$/;
   let note='';const caps=t.match(/[A-ZА-ЯЁ][A-ZА-ЯЁ0-9&'.\- ]{2,40}/g)||[];
   for(const c of caps){const words=c.trim().split(/\s+/).map(x=>x.replace(/[.\-]+$/,'')).filter(x=>x.length>1&&!STOP.test(x)&&!/^\d/.test(x));if(words.join('').replace(/[^A-ZА-ЯЁ]/g,'').length>=3){note=words.join(' ');break}}
   note=note.slice(0,40).toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase());
-  return {type,amount:pick.v,cur:pick.cur,last4:l4m?l4m[1]:'',note,cat:guessCat(low),balance:bal?bal.v:null,balCur:bal?bal.cur:''};
+  return {type,it,amount:pick.v,cur:pick.cur,last4:l4m?l4m[1]:'',note,cat:guessCat(low),balance:bal?bal.v:null,balCur:bal?bal.cur:''};
 }
 function syncBal(c,p){if(!c||p.balance==null)return;const target=conv(p.balance,p.balCur||ccy,ccy),now=cardBal(c);c.amt=Math.round((c.amt+target-now)*100)/100;fxNew(c)}
 function addParsed(p,date){dropDemo();const c=p.last4?cards.find(x=>x.last4===p.last4):null;
   const o={id:uid(),amt:p.amount,note:p.note,date,ts:Date.now(),card:c?c.id:'',src:'sms'};o.oa=p.amount;o.oc=CUR[p.cur]?p.cur:ccy;fx(o);
-  if(p.type==='inc'){o.t='other';incs.push(o)}else{o.cat=p.cat;items.push(o)}syncBal(c,p)}
+  if(p.type==='inc'){o.t=IT[p.it]?p.it:'other';incs.push(o)}else{o.cat=p.cat;items.push(o)}syncBal(c,p)}
 function fillParsed(p){const c=p.last4?cards.find(x=>x.last4===p.last4):null,a=Math.round(conv(p.amount,p.cur,ccy)*100)/100,v=String(a).replace('.',',');
-  if(p.type==='inc'){openInc();$('f-bud').value=v;$('f-inote').value=p.note;if(c){selICard=c.id;renderCC()}}
+  if(p.type==='inc'){openInc();selIT=IT[p.it]?p.it:'other';ichips();$('f-bud').value=v;$('f-inote').value=p.note;if(c){selICard=c.id;renderCC()}}
   else{openForm();$('f-amt').value=v;$('f-note').value=p.note;selCat=p.cat;chips();if(c){selCard=c.id;renderCC()}}
   pendSync=c&&p.balance!=null?{c,p}:null}
 let pendSync=null;
@@ -366,9 +376,12 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const p=parseSms($('
 function smsToken(){let t='';try{t=localStorage.getItem('rashody.smstoken')||''}catch(e){}if(!t){const a=new Uint8Array(16);crypto.getRandomValues(a);t=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('rashody.smstoken',t)}catch(e){}}return t}
 function sbH(){const C=window.XOMA_CFG||{},h={apikey:C.key,'Content-Type':'application/json'};if((C.key||'').startsWith('eyJ'))h.Authorization='Bearer '+C.key;return h}
 let smsBusy=false;
+/* одна и та же SMS не запишется дважды (команда могла сработать два раза) */
+const smsHash=t=>{t=String(t||'').replace(/\s+/g,' ').trim();let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)};
+function smsSeen(){try{const a=JSON.parse(localStorage.getItem('rashody.smsh')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 async function pullSms(){const C=window.XOMA_CFG||{};if(!C.url||!C.key||smsBusy)return 'off';try{if(!localStorage.getItem('rashody.smsauto'))return 'off'}catch(e){return 'off'}smsBusy=true;
   try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/sms_pull',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:smsToken()})});if(!r.ok)return 'no';
-    const rows=await r.json();let n=0;if(Array.isArray(rows))for(const row of rows.sort((a,b)=>a.id-b.id)){const p=parseSms(row.body);if(!p)continue;addParsed(p,ymd(row.created_at?new Date(row.created_at):new Date()));n++}
+    const rows=await r.json();let n=0;const seen=smsSeen();if(Array.isArray(rows)){for(const row of rows.sort((a,b)=>a.id-b.id)){const h=smsHash(row.body);if(seen.includes(h))continue;seen.push(h);const p=parseSms(row.body);if(!p)continue;addParsed(p,ymd(row.created_at?new Date(row.created_at):new Date()));n++}try{localStorage.setItem('rashody.smsh',JSON.stringify(seen.slice(-400)))}catch(e){}}
     if(n){const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);saveLocal();render();buddy(ct('added')+n,'joy')}return 'ok'}
   catch(e){return 'err'}finally{smsBusy=false}}
 function crow(l,v){return '<div class="ih" style="margin:12px 0 0">'+esc(l)+'</div><div class="copyrow"><code>'+esc(v)+'</code><button type="button" class="sbtn" data-copy="'+esc(v)+'">'+ct('copy')+'</button></div>'}
@@ -1119,7 +1132,7 @@ $('cur').innerHTML=Object.entries(CUR).map(([k,c])=>'<option value="'+k+'">'+c.s
 $('cur').value=ccy;
 $('cur').addEventListener('change',e=>{ccy=e.target.value;try{localStorage.setItem('rashody.cur',ccy)}catch(x){}fxAll();render();buddy(rateTxt(),'joy');loadRates()});
 /* ===== v3: безопасность, удобство, аналитика ===== */
-const APPV='3.4.2';
+const APPV='3.5.0';
 const XT={
 ru:{t_an:'Анализ',t_theme:'Тема',
  pinWait:'Слишком много попыток. Подожди {0} с',
