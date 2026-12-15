@@ -2,7 +2,7 @@
 
 Веб-приложение (PWA) для учёта личных трат и доходов. Ставится на экран «Домой» как обычное приложение и работает без интернета.
 
-**Открыть:** https://khmukhammadkhonov-cpu.github.io/Xomacheck/
+**Открыть:** https://xomacheck.github.io (короткая ссылка) или https://khmukhammadkhonov-cpu.github.io/Xomacheck/
 **Как установить:** открой ссылку в Safari → «Поделиться» → «На экран Домой» (подробно — `install.html`).
 
 ## Что умеет
